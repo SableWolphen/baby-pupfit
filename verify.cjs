@@ -108,9 +108,12 @@ for (const date of week) {
  assert.ok(p[5].ex.some(e=>e[0]==='Ab Crunch Machine'));
  const saved={"2026-09-28|1":{id:'2026-09-28|1',date:'2026-09-28',dow:1,name:'Historic Upper',status:'partial',exercises:[{name:'ISO-Lateral Lat Pulldown',setsTarget:2,min:8,max:12,setData:[{weight:50,reps:9,done:true}]}]}};
  const r2=run('2026-09-28',{pupfit_workout_sessions_v2:saved});
- assert.equal(r2.t.session().name,'Historic Upper');
- assert.equal(r2.t.session().exercises.length,1);
- assert.equal(r2.t.session().exercises[0].setData[0].weight,50);
+ assert.equal(r2.t.session().name,p[1].name);
+ assert.equal(r2.t.session().exercises.length,p[1].ex.length+1);
+ assert.equal(r2.t.session().exercises.find(e=>e.name==='ISO-Lateral Lat Pulldown').setData[0].weight,50);
+ const past=run('2026-09-29',{pupfit_workout_sessions_v2:saved});
+ assert.equal(past.t.sessions['2026-09-28|1'].name,'Historic Upper');
+ assert.equal(past.t.sessions['2026-09-28|1'].exercises.length,1);
 }
 
 // 4b. Introductory training, machine swaps, and protection for logged history.
@@ -471,18 +474,22 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 }
 
 
-// Saved workout snapshots never gain unrelated exercises on plan changes.
+// Current-day updates are automatic and idempotent; history and logged sets remain intact.
 {
- const existing={ '2026-09-30|3': {id:'2026-09-30|3',date:'2026-09-30',dow:3,name:'Previous Wednesday',status:'in_progress',exercises:[
- {name:'Pec Fly / Rear-Delt Machine',base:'Pec Fly / Rear-Delt Machine',setsTarget:2,min:12,max:20,size:'small',effort:null,skipped:false,setData:[{weight:'',reps:'',done:false},{weight:'',reps:'',done:false}]},
- {name:'EGYM Biceps Curl',base:'EGYM Biceps Curl',setsTarget:2,min:10,max:15,size:'small',effort:null,skipped:false,setData:[{weight:'',reps:'',done:false},{weight:'',reps:'',done:false}]}
- ]}};
- const r=run('2026-09-30',{pupfit_workout_sessions_v2:existing});
- assert.equal(r.t.session().exercises.length,2,'saved Wednesday remains unchanged');
- const touched=JSON.parse(JSON.stringify(existing));
- touched['2026-09-30|3'].exercises[0].setData[0]={weight:25,reps:12,done:true};
- touched['2026-09-30|3'].status='partial';
- const r2=run('2026-09-30',{pupfit_workout_sessions_v2:touched});
- assert.equal(r2.t.session().exercises.length,2,'partially logged workout remains unchanged');
- assert.equal(r2.t.session().exercises[0].setData[0].weight,25,'previous logged weight is preserved');
+ const date='2026-09-29',key=date+'|2';
+ const initial=run(date),p=initial.t.plans[2],s=initial.t.session();
+ const original=JSON.parse(JSON.stringify(s));
+ original.exercises=original.exercises.filter(e=>e.name!=='EGYM Row');
+ for(const e of original.exercises)for(const row of e.setData){row.reps=e.min;row.done=true;row.outWeight=30;row.returnWeight=40}
+ original.status='complete';original.completedAt=123;
+ const seed={pupfit_workout_sessions_v2:{[key]:original}};
+ const updated=run(date,seed),u=updated.t.session();
+ assert.equal(u.exercises.length,p.ex.length);
+ assert.equal(u.status,'partial');
+ assert.equal(u.exercises.find(e=>e.name==='EGYM Row').setData[0].done,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(u.exercises.find(e=>e.name===original.exercises[0].name))),original.exercises[0]);
+ assert.equal(updated.t.session().exercises.length,p.ex.length,'repeat rendering does not duplicate exercises');
+ const nextDay=run('2026-09-30',seed);
+ assert.equal(nextDay.t.sessions[key].status,'complete','previous day is not reopened');
+ assert.equal(nextDay.t.sessions[key].exercises.length,original.exercises.length);
 }

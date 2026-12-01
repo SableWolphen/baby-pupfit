@@ -66,3 +66,5 @@ Existing workout history remains in browser-local storage. Export a backup befor
 Live: https://sablewolphen.github.io/baby-pupfit/
 
 Regression checks: `node verify.cjs`.
+
+Today's workout automatically adopts new plan exercises. Logged sets and substitutions are preserved; older dated sessions never change. If a completed workout gains a new exercise, it reopens as partial without losing completed sets.
