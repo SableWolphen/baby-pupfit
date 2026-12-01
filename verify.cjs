@@ -59,8 +59,8 @@ for (const date of week) {
   const r = run(date);
   r.t.renderToday(); r.t.renderWorkout(); r.t.renderCalendar(); r.t.renderGrowth(); r.t.renderPlan();
   if (date === '2026-09-26') assert.match(r.el('todayCard').innerHTML, /Rest/);          // Saturday rest
-  if (date === '2026-09-27') assert.match(r.el('todayCard').innerHTML, /planned mileage long run|3–5 mile/);      // Sunday run
-  if (date === '2026-09-28') assert.match(r.el('todayCard').innerHTML, /Upper A/);       // Monday plan
+  if (date === '2026-09-27') assert.match(r.el('todayCard').innerHTML, /optional easy run|miles easy run/);      // Sunday run
+  if (date === '2026-09-28') assert.match(r.el('todayCard').innerHTML, /Lower A/);       // Monday plan
 }
 
 // 3. Smart-weight prescription logic.
@@ -89,36 +89,28 @@ for (const date of week) {
   assert.match(rx.load, /50 lb/);
 }
 
-// 4. Plan data shape.
-{
-  const r = run('2026-09-28');
-  assert.equal(r.t.plans[2].ex[3][0], 'EGYM Leg Extension');
-  assert.equal(r.t.plans[4].ex[3][0], 'EGYM Leg Extension');
-  assert.equal(Object.keys(r.t.plans).length, 5);
-}
-
-// 4a. Lean athletic split: upper-chest/shoulders and abs without sacrificing glutes.
+// 4. Curvy Athletic split and historical workout integrity.
 {
  const r=run('2026-09-28'),p=r.t.plans;
- assert.match(p[1].name,/Upper A/);
- assert.match(p[5].name,/Upper B/);
- for (const d of [1,2,4])assert.equal(p[d].ex.find(e=>e[0]==='Ab Crunch Machine')[1],3);
- assert.ok(p[1].ex.some(e=>e[0]==='Incline Chest Press'));
- assert.ok(p[1].ex.some(e=>e[0]==='EGYM Chest Press'));
- assert.ok(p[5].ex.some(e=>e[0]==='Shoulder Press Machine'));
- assert.ok(p[5].ex.some(e=>e[0]==='Pec Deck Chest Fly'));
+ assert.equal(Object.keys(p).length,5);
+ assert.match(p[1].name,/Lower A/);
+ assert.match(p[2].name,/Upper A/);
+ assert.match(p[3].name,/Lower B/);
+ assert.match(p[4].name,/Upper B/);
+ assert.match(p[5].name,/Lower C/);
+ for(const d of [1,5])assert.equal(p[d].ex[0][0],'Booty Builder Hip Thrust');
+ for(const d of [1,3,5])assert.ok(p[d].ex.some(e=>e[0]==='Booty Builder Hip Abduction'));
+ assert.ok(p[3].ex.some(e=>e[0]==='EGYM Leg Extension'));
  for(const d of [2,4]){
-   assert.equal(p[d].ex[0][0],'Booty Builder Hip Thrust');
-   assert.ok(p[d].ex.some(e=>e[0]==='Booty Builder Hip Abduction'));
+   for(const name of ['EGYM Biceps Curl','EGYM Triceps Press','Ab Crunch Machine'])assert.ok(p[d].ex.some(e=>e[0]===name));
+   assert.ok(!p[d].ex.some(e=>/Leg (Press|Curl|Extension)/.test(e[0])));
  }
- assert.match(p[3].name,/OPTIONAL/);
- assert.equal(p[3].ex.some(e=>e[0]==='Ab Crunch Machine'),false);
- assert.equal(p[5].ex.some(e=>/Leg (Press|Curl|Extension)/.test(e[0])),false);
- assert.equal(r.t.swaps['Pec Deck Chest Fly'].join(','),'Chest Fly Machine,Cable Chest Fly');
+ assert.ok(p[5].ex.some(e=>e[0]==='Ab Crunch Machine'));
  const saved={"2026-09-28|1":{id:'2026-09-28|1',date:'2026-09-28',dow:1,name:'Historic Upper',status:'partial',exercises:[{name:'ISO-Lateral Lat Pulldown',setsTarget:2,min:8,max:12,setData:[{weight:50,reps:9,done:true}]}]}};
  const r2=run('2026-09-28',{pupfit_workout_sessions_v2:saved});
- assert.equal(r2.t.session().name,'Historic Upper','saved historical plan remains untouched');
- assert.equal(r2.t.session().exercises.length,1,'no silent replacement of saved workout');
+ assert.equal(r2.t.session().name,'Historic Upper');
+ assert.equal(r2.t.session().exercises.length,1);
+ assert.equal(r2.t.session().exercises[0].setData[0].weight,50);
 }
 
 // 4b. Introductory training, machine swaps, and protection for logged history.
@@ -452,7 +444,8 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.match(sw,/physique-goal.html/);
  assert.match(sw,/weekly-coach.js/);
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);
- for(const day of [1,2,4])assert.equal(ctx.window.PUPFIT_PLANS[day].ex.find(x=>x[0]==='Ab Crunch Machine')[1],3);
+ for(const day of [2,4])assert.equal(ctx.window.PUPFIT_PLANS[day].ex.find(x=>x[0]==='Ab Crunch Machine')[1],3);
+ assert.equal(ctx.window.PUPFIT_PLANS[5].ex.find(x=>x[0]==='Ab Crunch Machine')[1],2);
 }
 
 // Weekly coach requires adequate data, resists overreacting to small samples.
@@ -477,18 +470,18 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 }
 
 
-// Untouched saved Wednesday snapshots gain newly prescribed exercises without losing existing sets.
+// Saved workout snapshots never gain unrelated exercises on plan changes.
 {
  const existing={ '2026-09-30|3': {id:'2026-09-30|3',date:'2026-09-30',dow:3,name:'Previous Wednesday',status:'in_progress',exercises:[
  {name:'Pec Fly / Rear-Delt Machine',base:'Pec Fly / Rear-Delt Machine',setsTarget:2,min:12,max:20,size:'small',effort:null,skipped:false,setData:[{weight:'',reps:'',done:false},{weight:'',reps:'',done:false}]},
  {name:'EGYM Biceps Curl',base:'EGYM Biceps Curl',setsTarget:2,min:10,max:15,size:'small',effort:null,skipped:false,setData:[{weight:'',reps:'',done:false},{weight:'',reps:'',done:false}]}
  ]}};
  const r=run('2026-09-30',{pupfit_workout_sessions_v2:existing});
- assert.equal(r.t.session().exercises.length,5,'untouched Wednesday gains three new exercises');
+ assert.equal(r.t.session().exercises.length,2,'saved Wednesday remains unchanged');
  const touched=JSON.parse(JSON.stringify(existing));
  touched['2026-09-30|3'].exercises[0].setData[0]={weight:25,reps:12,done:true};
  touched['2026-09-30|3'].status='partial';
  const r2=run('2026-09-30',{pupfit_workout_sessions_v2:touched});
- assert.equal(r2.t.session().exercises.length,5,'partially logged workout gains missing exercises');
+ assert.equal(r2.t.session().exercises.length,2,'partially logged workout remains unchanged');
  assert.equal(r2.t.session().exercises[0].setData[0].weight,25,'previous logged weight is preserved');
 }
