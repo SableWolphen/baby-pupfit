@@ -538,3 +538,12 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.equal(a.progression(e,p,d,'2026-10-01',{level:'ready'},'steady').action,'Reduce');
  const rest=run('2026-09-29',{pupfit_adaptive_recovery_v1:{'2026-09-29':{sleep:8,fatigue:2,sore:2,pain:true}}});rest.t.renderWorkout();assert.equal(rest.el('wTitle').textContent,'Recovery day');
 }
+
+// Optional pelvic-floor routine is separate from workout completion and persists locally.
+{
+ const d='2026-09-29',r=run(d),n=r.t.session().exercises.length;
+ r.el('pelvicDone').onclick();assert.match(r.el('pelvicDone').textContent,/Done today/);
+ assert.equal(r.t.session().exercises.length,n);
+ const saved=JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'));assert.equal(saved[d],true);
+ r.el('pelvicDone').onclick();assert.equal(JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'))[d],undefined);
+}
