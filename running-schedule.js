@@ -7,9 +7,9 @@ function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function saved(){try{return JSON.parse(localStorage.getItem('pupfit_running_v1')||'{}')||{}}catch(e){return{}}}
 function weekFor(date){const d=new Date(date+'T12:00:00'),start=new Date(START+'T12:00:00');return Math.max(0,Math.min(19,Math.floor((d-start)/(86400000*7))))}
 function forDate(date){const d=new Date(date+'T12:00:00');if(!Number.isFinite(d.getTime()))return null;const day=d.getDay(),w=weekFor(date),base=Number(saved().base ?? 3);
-if(day===0)return{title:'Sunday long run',description:'Easy conversational effort; run/walk is okay. Only attempt 13.1 miles if your training and recovery support it.',miles:base>=3?long[w]:null,week:w+1};
-if(day===3)return{title:'Wednesday easy run',description:'20–40 minutes relaxed. Optional lifting accessories can be skipped.',minutes:'20–40',week:w+1};
-if(day===5)return{title:'Friday easy run',description:'20–35 minutes, after upper-body machines or in a separate session.',minutes:'20–35',week:w+1};
+if(day===0)return{title:'Sunday optional easy run',description:'Physique priority: 20–35 minutes conversational, or rest. Use separate half-marathon plan if race training is the priority.',miles:null,week:w+1};
+if(day===2)return{title:'Tuesday optional easy cardio',description:'15–25 minutes conversational after upper body; skip if fatigued.',minutes:'15–25',week:w+1};
+if(day===4)return{title:'Thursday optional easy cardio',description:'15–25 minutes conversational; skip if legs need recovery.',minutes:'15–25',week:w+1};
 return null;
 }
 root.PUPFIT_RUNNING={forDate,weekFor,start:START};
