@@ -208,3 +208,54 @@ body.pupfit-app, body.pupfit-subpage {
  .pupfit-app .section.active{animation:none;}
  .pupfit-app .btn,.pupfit-app .foldChevron{transition:none;}
 }
+
+/* Simple-first refresh: mobile gym workflow and shared page controls. */
+:root{--grad:#f6b2ce;--pink:#f6b2ce;--mut:#d0cbd8;--dim:#b5aec2}
+body.pupfit-app,body.pupfit-subpage{background:#15131c;color:#fcf8fb}
+.pupfit-app header{background:#15131c;box-shadow:none;border-color:#39323e}
+.pupfit-app .card,.pupfit-subpage .card{background:#211e29;border-color:#403746;box-shadow:none;border-radius:16px}
+.pupfit-app .card::before{box-shadow:none}
+.pupfit-app #todayCard{background:#302335;min-height:0;padding:18px;border-color:#705267}
+.pupfit-app #todayCard:after,.pupfit-app .hero:after{display:none}
+.pupfit-app #todayCard .homeWorkout{max-width:none;font-size:1.55rem}
+.pupfit-app #todayCard .sub{font-size:.85rem}
+.pupfit-app #todayCard .homeMeta{margin-top:8px}
+.pupfit-app .btn.primary,.pupfit-subpage .btn.primary{background:#f6b2ce;color:#281a24;box-shadow:none}
+.pupfit-app .btn.secondary,.pupfit-app .btn.ghost{background:#302a38;border-color:#52465a;color:#f8f3fa}
+.pupfit-app .nav{background:#211e29;border-color:#51465a;box-shadow:0 -4px 22px #0004}
+.pupfit-app .nav button.active{background:#f6b2ce;color:#281a24}
+.pupfit-app .nav button{font-size:.72rem;min-height:52px}
+.pupfit-app .navGlyph{font-size:1.1rem}
+.screenTitle{font-size:1.55rem;margin:16px 0 4px;letter-spacing:-.03em}
+.simpleLinks{display:grid;gap:8px;margin:12px 0}
+.simpleLinks a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:12px 14px;background:#282330;border:1px solid #4b4052;border-radius:12px;color:#f7e5f0;text-decoration:none;font-weight:800}
+.simpleLinks a span{color:#f6b2ce}
+.pupfit-app #todayExercises .homeEx{background:#282330;border-color:#4b4052}
+.pupfit-app #todayExercises .homeEx.done{background:#24382f;border-color:#47745a}
+.pupfit-app .homeNum{background:#4a354a}
+.pupfit-app #exerciseCard .smart{background:#302335;border-color:#705267;padding:12px;margin:12px 0}
+.pupfit-app #exerciseCard .smartWeight{font-size:1.5rem}
+.pupfit-app #exerciseCard .coach{background:transparent;padding:8px;text-align:left}
+.workoutNote{margin:8px 0;color:var(--mut);font-size:.85rem}
+.workoutNote summary,.pupfit-app .coach summary{cursor:pointer;font-weight:800}
+.jumpLabel{display:block;font-size:.76rem;color:var(--mut);margin:12px 0 4px}
+.exerciseJump{width:100%;min-height:48px;background:#14121c;color:#fff;border:1px solid #65566d;border-radius:10px;padding:8px;font:inherit}
+.pupfit-app #exerciseCard .set input{background:#17141e;border-color:#65566d}
+.pupfit-app #exerciseCard .sethead{color:#ddd2e1}
+.pupfit-app #exerciseCard .card .btn{width:auto;flex:1;min-width:72px}
+.pupfit-app .foldCard>summary{min-height:48px;cursor:pointer}
+.pupfit-app #todayExercises .progressCard{margin-top:8px}
+.pupfit-app .stat{background:#282330}
+.pupfit-app .planDay .planMark{background:#4a354a}
+.pupfit-app .calday,.pupfit-app .daychip{background:#282330}
+.pupfit-app .calday.complete{background:#24382f}
+.pupfit-app .calday.partial{background:#473b27}
+.pupfit-app .calday.missed{background:#472d35}
+.pupfit-subpage .wrap,.pupfit-simple-page .wrap{max-width:760px}
+.pupfit-simple-page{background:#15131c!important;color:#fcf8fb!important}
+.pupfit-simple-page .card{background:#211e29!important;border-color:#403746!important;box-shadow:none!important;border-radius:16px!important}
+.pupfit-simple-page a{color:#f6b2ce}
+.pupfit-simple-page input,.pupfit-simple-page select{min-height:44px;font-size:16px!important}
+.pupfit-simple-page button,.pupfit-simple-page .button{min-height:44px}
+.pupfit-app a:focus-visible,.pupfit-simple-page a:focus-visible,.exerciseJump:focus-visible{outline:3px solid #f6b2ce;outline-offset:3px}
+@media(max-width:450px){.pupfit-app .nav button{font-size:.67rem}.pupfit-app #todayCard{min-height:0;padding:16px}.pupfit-app #todayCard .homeWorkout{font-size:1.4rem}.pupfit-app #exerciseCard .set input{font-size:16px}.pupfit-app .header-tag{font-size:.6rem}.pupfit-app .homeRx{font-size:.65rem}}

@@ -493,3 +493,13 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.equal(nextDay.t.sessions[key].status,'complete','previous day is not reopened');
  assert.equal(nextDay.t.sessions[key].exercises.length,original.exercises.length);
 }
+
+// Simple-first home and direct exercise picker remain available.
+{
+ const html=fs.readFileSync('index.html','utf8');
+ const home=html.slice(html.indexOf('<section id="today"'),html.indexOf('<section id="workout"'));
+ assert.ok(home.indexOf('id="todayCard"')<home.indexOf('recomposition.html'));
+ const r=run('2026-09-29');r.t.renderWorkout();
+ assert.equal(r.el('exerciseJump').innerHTML.match(/<option /g).length,r.t.session().exercises.length);
+ assert.match(r.el('todayExercises').innerHTML,/id="machineFold" open/);
+}
