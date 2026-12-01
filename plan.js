@@ -1,13 +1,46 @@
-// Baby PupFit: evidence-informed machine-only physique training. Four priority lifting sessions, Wednesday optional accessories, optional after-work running and Sunday endurance. Existing logs are never rewritten.
-// 2-3 RIR most sets; progressive overload only with complete quality reps and recoverable volume.
+// Curvy Pup: machine-only, lower-body priority with direct arm and core training. Existing workout logs remain unchanged.
 window.PUPFIT_PLANS = {
   "1": {
-    "name": "💜 Upper A • Defined Abs + Shape",
-    "note": "Weighted abs, upper chest, back and side delts. Use 2–3 reps in reserve. All machines/cables; 45–55 minutes with a warm-up.",
+    "name": "🍑 Lower A • Glutes + Hamstrings",
+    "note": "Priority glute day. Keep 2–3 reps in reserve; rest 2–3 minutes on compounds. No hard run today.",
     "ex": [
       [
-        "Incline Chest Press",
+        "Booty Builder Hip Thrust",
         3,
+        8,
+        12,
+        "big"
+      ],
+      [
+        "EGYM Leg Press",
+        3,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Curl",
+        3,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Booty Builder Hip Abduction",
+        2,
+        12,
+        20,
+        "small"
+      ]
+    ]
+  },
+  "2": {
+    "name": "💪 Upper A • Arms + Abs",
+    "note": "Train arms directly while maintaining balanced chest and back. Easy cardio optional.",
+    "ex": [
+      [
+        "EGYM Chest Press",
+        2,
         8,
         12,
         "big"
@@ -20,55 +53,21 @@ window.PUPFIT_PLANS = {
         "big"
       ],
       [
-        "Cable Lateral Raise",
-        2,
-        12,
-        20,
-        "small"
-      ],
-      [
-        "EGYM Row",
-        2,
-        8,
-        12,
-        "big"
-      ],
-      [
-        "Ab Crunch Machine",
+        "EGYM Biceps Curl",
         3,
         10,
         15,
         "small"
-      ]
-    ]
-  },
-  "2": {
-    "name": "🍑 Lower A • Glute Growth",
-    "note": "Primary glute growth day: hip thrust and leg press, followed by abduction and hamstrings. Control each rep; avoid training to failure.",
-    "ex": [
-      [
-        "Booty Builder Hip Thrust",
-        3,
-        8,
-        12,
-        "big"
       ],
       [
-        "EGYM Leg Press",
+        "EGYM Triceps Press",
         3,
-        8,
-        12,
-        "big"
-      ],
-      [
-        "Booty Builder Hip Abduction",
-        3,
-        12,
-        20,
+        10,
+        15,
         "small"
       ],
       [
-        "EGYM Leg Curl",
+        "Ab Crunch Machine",
         3,
         10,
         15,
@@ -77,19 +76,8 @@ window.PUPFIT_PLANS = {
     ]
   },
   "3": {
-    "name": "💜 Upper Accessories + Core",
-    "note": "Moderate Wednesday gym session, preserving recovery for Thursday glutes. Run after work only if desired, at easy conversational effort.",
-    "ex": [
-      ["Pec Fly / Rear-Delt Machine", 2, 12, 20, "small"],
-      ["EGYM Biceps Curl", 2, 10, 15, "small"],
-      ["EGYM Triceps Press", 2, 10, 15, "small"],
-      ["Ab Crunch Machine", 3, 10, 15, "small"],
-      ["Cable Lateral Raise", 2, 12, 20, "small"]
-    ]
-  },
-  "4": {
-    "name": "🍑 Lower B • Round Glutes + Thighs",
-    "note": "Second glute session prioritizing thigh growth and side glutes. Progress leg press and hip thrust conservatively; protect Sunday run.",
+    "name": "🌸 Lower B • Thighs + Outer Hips",
+    "note": "Moderate thigh-focused day; avoid failure. Reduce sets if still sore from Monday.",
     "ex": [
       [
         "EGYM Leg Press",
@@ -99,17 +87,10 @@ window.PUPFIT_PLANS = {
         "big"
       ],
       [
-        "Booty Builder Hip Thrust",
+        "EGYM Leg Extension",
         3,
         10,
         15,
-        "big"
-      ],
-      [
-        "Booty Builder Hip Abduction",
-        2,
-        12,
-        20,
         "small"
       ],
       [
@@ -120,32 +101,18 @@ window.PUPFIT_PLANS = {
         "small"
       ],
       [
-        "EGYM Leg Extension",
+        "Booty Builder Hip Abduction",
         2,
-        10,
         15,
-        "small"
-      ],
-      [
-        "Ab Crunch Machine",
-        2,
-        10,
-        15,
+        20,
         "small"
       ]
     ]
   },
-  "5": {
-    "name": "💪 Upper B • Abs + Defined Silhouette",
-    "note": "Balanced upper body and abs in the gym, with an optional 20–35 minute easy run after work. Keep gym under ~55 minutes.",
+  "4": {
+    "name": "💪 Upper B • Arms + Core",
+    "note": "Defined arms and balanced posture; moderate shoulder and chest volume. Easy cardio optional.",
     "ex": [
-      [
-        "EGYM Chest Press",
-        3,
-        8,
-        12,
-        "big"
-      ],
       [
         "EGYM Row",
         3,
@@ -154,7 +121,7 @@ window.PUPFIT_PLANS = {
         "big"
       ],
       [
-        "Shoulder Press Machine",
+        "EGYM Chest Press",
         2,
         8,
         12,
@@ -168,8 +135,56 @@ window.PUPFIT_PLANS = {
         "small"
       ],
       [
+        "EGYM Biceps Curl",
+        3,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "EGYM Triceps Press",
+        3,
+        10,
+        15,
+        "small"
+      ],
+      [
         "Ab Crunch Machine",
         3,
+        10,
+        15,
+        "small"
+      ]
+    ]
+  },
+  "5": {
+    "name": "🍑 Lower C • Glute Shape + Abs",
+    "note": "Second hip thrust day. Keep volume recoverable; reduce or skip if Sunday endurance training suffers.",
+    "ex": [
+      [
+        "Booty Builder Hip Thrust",
+        3,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Curl",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Booty Builder Hip Abduction",
+        2,
+        12,
+        20,
+        "small"
+      ],
+      [
+        "Ab Crunch Machine",
+        2,
         10,
         15,
         "small"
