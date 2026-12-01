@@ -9,9 +9,10 @@ EōS machine/cable program for glute and thigh development, stronger arms and co
 - EGYM Leg Press: 3 × 10–15
 - EGYM Leg Curl: 3 × 10–15
 - Booty Builder Hip Abduction: 2 × 12–20
+- EGYM Leg Extension: 2 × 10–15
 - Standing Calf Raise: 2 × 12–20
 
-Priority glute and hamstring day. Use controlled full range, 2–3 reps in reserve, and 2–3 min rest for compounds. Calf raises finish the session; omit the final accessory if short on time.
+Glute and thigh priority. Use controlled full range, 2–3 reps in reserve, and 2–3 minutes rest for compounds. Skip calf work if time or recovery is limited.
 
 ### Tuesday — 💪 Upper A • Arms + Abs
 - EGYM Chest Press: 2 × 8–12
@@ -29,7 +30,7 @@ Build arms and abs while maintaining chest and back strength. Optional easy card
 - EGYM Leg Curl: 2 × 10–15
 - Booty Builder Hip Abduction: 2 × 15–20
 
-Optional moderate thigh session. Add only if recovered from Monday and Friday performance is stable; skip if sore or fatigued.
+Optional lighter thigh and outer-hip day. Only perform when Monday soreness is mild and energy is normal; otherwise walk or rest. No make-up sets.
 
 ### Thursday — 💪 Upper B • Arms + Core
 - EGYM Row: 3 × 8–12
@@ -45,14 +46,15 @@ Direct biceps, triceps and weighted abs with balanced upper-body work. No need t
 ### Friday — 🍑 Lower C • Glute Shape + Abs
 - Booty Builder Hip Thrust: 3 × 10–15
 - EGYM Leg Press: 2 × 10–15
+- EGYM Leg Extension: 2 × 10–15
 - EGYM Leg Curl: 2 × 10–15
 - Booty Builder Hip Abduction: 2 × 12–20
 - Glute Kickback Machine: 2 × 12–15
 - Ab Crunch Machine: 2 × 10–15
 
-Glute and core priority. Kickbacks are an added accessory, not mandatory if fatigued; skip them if the station is unavailable or recovery is poor. Add reps before resistance.
+Glutes and thighs first; finish with weighted abs. Kickbacks are optional when fatigued. Use controlled reps and increase resistance only when earned.
 
-Saturday: optional 20–30 minutes easy walking and 5–10 minutes gentle hip mobility, no heavy lifting. Sunday: optional conversational run or rest. Keep at least one full rest day per week. Extra accessories are not compulsory; build volume only when performance and recovery are stable.
+Saturday: rest or gentle mobility. Sunday: easy walk or optional conversational run; keep at least one full rest day. Wednesday is not required. Prioritize progression over extra volume.
 
 ## Progression
 Warm up 5–10 minutes, then lighter practice sets. Start with two working sets if adapting; the app uses introductory volume for the first three logged lifting sessions. Extend introductory volume if needed. Aim for 2–3 reps in reserve, rest 2–3 minutes for compounds and 90–120 seconds for accessories. When every set reaches the upper rep target at the same load with at least two reps left, use the smallest available increase. EGYM follows calibrated resistance; never override programmed loads. If recovery declines, reduce sets or rest. Never make up missed sets.

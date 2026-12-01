@@ -2,7 +2,7 @@
 window.PUPFIT_PLANS = {
   "1": {
     "name": "🍑 Lower A • Glutes + Hamstrings",
-    "note": "Priority glute and hamstring day. Use controlled full range, 2–3 reps in reserve, and 2–3 min rest for compounds. Calf raises finish the session; omit the final accessory if short on time.",
+    "note": "Glute and thigh priority. Use controlled full range, 2–3 reps in reserve, and 2–3 minutes rest for compounds. Skip calf work if time or recovery is limited.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -30,6 +30,13 @@ window.PUPFIT_PLANS = {
         2,
         12,
         20,
+        "small"
+      ],
+      [
+        "EGYM Leg Extension",
+        2,
+        10,
+        15,
         "small"
       ],
       [
@@ -91,7 +98,7 @@ window.PUPFIT_PLANS = {
   },
   "3": {
     "name": "🌸 Lower B • Thighs + Outer Hips",
-    "note": "Optional moderate thigh session. Add only if recovered from Monday and Friday performance is stable; skip if sore or fatigued.",
+    "note": "Optional lighter thigh and outer-hip day. Only perform when Monday soreness is mild and energy is normal; otherwise walk or rest. No make-up sets.",
     "ex": [
       [
         "EGYM Leg Press",
@@ -180,7 +187,7 @@ window.PUPFIT_PLANS = {
   },
   "5": {
     "name": "🍑 Lower C • Glute Shape + Abs",
-    "note": "Glute and core priority. Kickbacks are an added accessory, not mandatory if fatigued; skip them if the station is unavailable or recovery is poor. Add reps before resistance.",
+    "note": "Glutes and thighs first; finish with weighted abs. Kickbacks are optional when fatigued. Use controlled reps and increase resistance only when earned.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -195,6 +202,13 @@ window.PUPFIT_PLANS = {
         10,
         15,
         "big"
+      ],
+      [
+        "EGYM Leg Extension",
+        2,
+        10,
+        15,
+        "small"
       ],
       [
         "EGYM Leg Curl",
