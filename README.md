@@ -71,3 +71,6 @@ Today's workout automatically adopts new plan exercises. Logged sets and substit
 
 ## Adaptive coach
 Daily recovery check reduces unlogged set targets when sleep, fatigue or soreness suggest caution. Pain prompts rest/assessment. Recent same-machine strength trends can reduce volume and block increases. Optional conventional-machine working-set baselines are used until actual logs exist. EGYM stays calibrated by its own system. No maximal tests, automatic calorie cuts, or guaranteed physique outcomes. All inputs remain browser-local.
+
+## Free ChatGPT handoff
+Open Ask ChatGPT from Today or Progress. Prepare an editable report of recent working sets, optionally include measurements/nutrition and recovery, copy and paste into ChatGPT. No paid API or external storage; sharing is explicit and manual. Existing ChatGPT access limits apply. Advice is not auto-applied.

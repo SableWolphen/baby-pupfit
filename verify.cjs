@@ -520,3 +520,11 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.equal(a.baseline({weight:70,reps:10,rir:''},{name:'Lat Pulldown',min:8}),null);
  assert.equal(a.baseline({weight:70,reps:10,rir:2},{name:'EGYM Leg Press',min:8}),null);
 }
+
+// Coach report is local, scoped to recent logged sets; personal fields opt in.
+{
+ const ctx={window:{}};vm.runInNewContext(fs.readFileSync('coach-share.js','utf8'),ctx);const build=ctx.window.PUPFIT_SHARE.build;
+ const data={day:'2026-12-01',topic:'review',plans:{},sessions:{a:{date:'2026-11-30',status:'partial',exercises:[{name:'Leg Press',setData:[{done:true,weight:100,reps:12},{done:false,weight:999,reps:10}]}]},b:{date:'2026-01-01',exercises:[{name:'OLD',setData:[{done:true,reps:10}]}]}},measurements:{'2026-11-30':{waist:34}},nutrition:{'2026-11-30':{calories:2100}},recovery:{'2026-11-30':{sleep:8,pain:true}}};
+ const q=build(data);assert.equal(q.count,1);assert.match(q.text,/100/);assert.doesNotMatch(q.text,/999|OLD|"waist"|"calories"|"sleep"|"pain"/);assert.match(build({...data,measure:true,recover:true}).text,/"waist": 34/);assert.match(build({...data,recover:true}).text,/"pain": true/);
+ for(const [,js] of fs.readFileSync('coach.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);
+}
