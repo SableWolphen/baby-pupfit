@@ -466,7 +466,8 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const two=run('2026-09-29',{pupfit_workout_sessions_v2:Object.fromEntries(Object.entries(sessions).slice(0,2))});
  assert.ok(two.t.session().exercises.every(e=>e.setsTarget<=2),'two prior sessions still introductory');
  const three=run('2026-09-29',{pupfit_workout_sessions_v2:sessions});
- assert.equal(three.t.session().exercises[0].setsTarget,3,'three prior sessions unlock full prescribed sets');
+ assert.deepEqual(Array.from(three.t.session().exercises,e=>e.setsTarget),Array.from(three.t.plans[2].ex,e=>e[1]),'three prior sessions unlock the full prescribed sets for every exercise');
+ assert.ok(three.t.session().exercises.some(e=>e.setsTarget===3),'at least one exercise advances beyond introductory volume');
 }
 
 
