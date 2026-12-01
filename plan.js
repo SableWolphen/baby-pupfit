@@ -2,7 +2,7 @@
 window.PUPFIT_PLANS = {
   "1": {
     "name": "🍑 Lower A • Glutes + Hamstrings",
-    "note": "Priority glute day. Keep 2–3 reps in reserve; rest 2–3 minutes on compounds. No hard run today.",
+    "note": "Priority glute and hamstring day. Use controlled full range, 2–3 reps in reserve, and 2–3 min rest for compounds.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -36,7 +36,7 @@ window.PUPFIT_PLANS = {
   },
   "2": {
     "name": "💪 Upper A • Arms + Abs",
-    "note": "Train arms directly while maintaining balanced chest and back. Easy cardio optional.",
+    "note": "Build arms and abs while maintaining chest and back strength. Optional easy cardio only if recovered.",
     "ex": [
       [
         "EGYM Chest Press",
@@ -77,18 +77,18 @@ window.PUPFIT_PLANS = {
   },
   "3": {
     "name": "🌸 Lower B • Thighs + Outer Hips",
-    "note": "Moderate thigh-focused day; avoid failure. Reduce sets if still sore from Monday.",
+    "note": "Optional moderate session; start with two sets per movement. Skip or shorten if Monday soreness persists or Friday performance suffers.",
     "ex": [
       [
         "EGYM Leg Press",
-        3,
+        2,
         10,
         15,
         "big"
       ],
       [
         "EGYM Leg Extension",
-        3,
+        2,
         10,
         15,
         "small"
@@ -111,7 +111,7 @@ window.PUPFIT_PLANS = {
   },
   "4": {
     "name": "💪 Upper B • Arms + Core",
-    "note": "Defined arms and balanced posture; moderate shoulder and chest volume. Easy cardio optional.",
+    "note": "Direct biceps, triceps and weighted abs with balanced upper-body work. No need to train to failure.",
     "ex": [
       [
         "EGYM Row",
@@ -159,11 +159,18 @@ window.PUPFIT_PLANS = {
   },
   "5": {
     "name": "🍑 Lower C • Glute Shape + Abs",
-    "note": "Second hip thrust day. Keep volume recoverable; reduce or skip if Sunday endurance training suffers.",
+    "note": "Glute and core priority; easy weekend activity only. Add reps before adding resistance.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
         3,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Press",
+        2,
         10,
         15,
         "big"
