@@ -259,3 +259,5 @@ body.pupfit-app,body.pupfit-subpage{background:#15131c;color:#fcf8fb}
 .pupfit-simple-page button,.pupfit-simple-page .button{min-height:44px}
 .pupfit-app a:focus-visible,.pupfit-simple-page a:focus-visible,.exerciseJump:focus-visible{outline:3px solid #f6b2ce;outline-offset:3px}
 @media(max-width:450px){.pupfit-app .nav button{font-size:.67rem}.pupfit-app #todayCard{min-height:0;padding:16px}.pupfit-app #todayCard .homeWorkout{font-size:1.4rem}.pupfit-app #exerciseCard .set input{font-size:16px}.pupfit-app .header-tag{font-size:.6rem}.pupfit-app .homeRx{font-size:.65rem}}
+
+.adaptiveFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.adaptiveFields label{font-size:.78rem;color:var(--mut);min-width:0}.adaptiveFields input{display:block;width:100%;min-height:46px;margin-top:5px;background:#17141e;color:#fff;border:1px solid #65566d;border-radius:10px;padding:8px;font:inherit;font-size:16px}#adaptivePanel summary{cursor:pointer;min-height:44px}#adaptiveStatus{margin:8px 0}#adaptiveProfile .exercise{padding:8px 0}

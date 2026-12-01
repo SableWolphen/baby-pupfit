@@ -68,3 +68,6 @@ Live: https://sablewolphen.github.io/baby-pupfit/
 Regression checks: `node verify.cjs`.
 
 Today's workout automatically adopts new plan exercises. Logged sets and substitutions are preserved; older dated sessions never change. If a completed workout gains a new exercise, it reopens as partial without losing completed sets.
+
+## Adaptive coach
+Daily recovery check reduces unlogged set targets when sleep, fatigue or soreness suggest caution. Pain prompts rest/assessment. Recent same-machine strength trends can reduce volume and block increases. Optional conventional-machine working-set baselines are used until actual logs exist. EGYM stays calibrated by its own system. No maximal tests, automatic calorie cuts, or guaranteed physique outcomes. All inputs remain browser-local.

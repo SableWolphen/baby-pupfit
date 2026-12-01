@@ -45,6 +45,7 @@ function run(date, seed = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('plan.js', 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const anchor = 'renderToday();renderCalendar();renderGrowth();renderPlan();';
   assert.ok(js.includes(anchor), 'expected init anchor in index.html');
@@ -502,4 +503,20 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const r=run('2026-09-29');r.t.renderWorkout();
  assert.equal(r.el('exerciseJump').innerHTML.match(/<option /g).length,r.t.session().exercises.length);
  assert.match(r.el('todayExercises').innerHTML,/id="machineFold" open/);
+}
+
+// Adaptive recovery, baseline and conservative volume changes.
+{
+ const d='2026-09-29',key='pupfit_adaptive_recovery_v1';
+ const r=run(d,{[key]:{[d]:{sleep:6,fatigue:7,sore:3,pain:false}}});
+ assert.match(r.el('adaptiveStatus').textContent,/Reduce/);
+ assert.ok(r.t.session().exercises.every(e=>e.setsTarget===1));
+ const q=run(d,{pupfit_strength_baseline_v1:{'Lat Pulldown':{weight:70,reps:10,rir:2}}});
+ assert.equal(q.t.prescription({name:'Lat Pulldown',min:8,max:12,setsTarget:3,size:'big'}).load,'70 lb');
+ assert.equal(q.t.prescription({name:'EGYM Leg Press',min:8,max:12,setsTarget:3,size:'big'}).load,'EGYM calibrated');
+ const a=q.ctx.window.PUPFIT_ADAPTIVE;
+ assert.equal(a.recovery({},d).level,'unknown');
+ assert.equal(a.recovery({[d]:{sleep:8,fatigue:2,sore:2,pain:true}},d).level,'rest');
+ assert.equal(a.baseline({weight:70,reps:10,rir:''},{name:'Lat Pulldown',min:8}),null);
+ assert.equal(a.baseline({weight:70,reps:10,rir:2},{name:'EGYM Leg Press',min:8}),null);
 }

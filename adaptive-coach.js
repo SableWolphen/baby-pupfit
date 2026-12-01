@@ -1,0 +1,44 @@
+/* Local, conservative machine-specific training recommendations. */
+(function(root){
+'use strict';
+const number=v=>v!==''&&v!=null&&Number.isFinite(Number(v))?Number(v):null;
+const valid=(v,min,max)=>{const n=number(v);return n!==null&&n>=min&&n<=max?n:null};
+const shift=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function recovery(records,day){
+ const r=records&&records[day]||{},sleep=valid(r.sleep,0,24),fatigue=valid(r.fatigue,0,10),sore=valid(r.sore,0,10),pain=r.pain===true;
+ const severe=pain||sleep!==null&&sleep<5||fatigue!==null&&fatigue>=8||sore!==null&&sore>=8;
+ const caution=severe||sleep!==null&&sleep<7||fatigue!==null&&fatigue>=6||sore!==null&&sore>=6;
+ const complete=sleep!==null&&fatigue!==null&&sore!==null;
+ return {level:severe?'rest':caution?'light':complete?'ready':'unknown',message:pain?'Stop painful movements; seek care if pain persists or is severe.':severe?'Take a recovery day. If choosing to train, keep it very easy and stop if symptoms worsen.':caution?'Reduce unlogged sets and avoid increasing resistance today.':complete?'Follow the planned session if you feel well.':'Log sleep, fatigue and soreness to personalize today’s session.'};
+}
+function history(sessions,name,day){
+ return Object.values(sessions||{}).filter(s=>s&&s.date<day&&s.date>=shift(day,-42)&&['complete','partial'].includes(s.status)).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>{
+ const e=(s.exercises||[]).find(x=>x.name===name&&!x.skipped);if(!e)return [];
+ const smart=/^EGYM /.test(name),rows=(e.setData||[]).filter(x=>x.done&&number(x.reps)>0&&(smart?number(x.outWeight)>0&&number(x.returnWeight)>0:number(x.weight)>0));
+ if(!rows.length)return [];
+ const score=Math.max(...rows.map(x=>(smart?number(x.outWeight):number(x.weight))*(1+Math.min(20,number(x.reps))/30)));
+ return [{date:s.date,score,rows,effort:number(e.effort),target:e.setsTarget,smart}];
+ });
+}
+function trend(sessions,name,day){
+ const h=history(sessions,name,day);if(h.length<2)return {count:h.length,state:'baseline',pct:null};
+ // Smart-machine resistance modes are not necessarily comparable; never use them for automatic load/volume increases.
+ if(h[0].smart)return {count:h.length,state:'smart',pct:null};
+ const pct=100*(h[0].score/h[1].score-1);
+ return {count:h.length,state:pct>3?'up':pct<-5?'down':'steady',pct};
+}
+function sets(d,sessions,day,recoveryState,intro){
+ const base=intro?Math.min(2,d[1]):d[1],t=trend(sessions,d[0],day);
+ if(recoveryState.level==='rest')return Math.min(1,base);
+ if(recoveryState.level==='light'||t.state==='down')return Math.max(1,base-1);
+ return base;
+}
+function baseline(entry,ex){
+ if(!entry||/^EGYM /.test(ex.name))return null;
+ const w=valid(entry.weight,0.5,2000),reps=valid(entry.reps,1,30),rir=valid(entry.rir,0,5);
+ if(w===null||reps===null||rir===null)return null;
+ const load=Math.max(.5,Math.floor(w*(reps<ex.min||rir<2?.95:1)*2)/2);
+ return {load:load+' lb',action:'Baseline',text:'Based on your entered working set, start around '+load+' lb or the next lower available stack setting. Use clean reps and leave 2–3 in reserve.'};
+}
+root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,baseline};
+})(typeof window!=='undefined'?window:globalThis);
