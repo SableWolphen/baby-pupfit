@@ -76,3 +76,5 @@ Daily recovery check reduces unlogged set targets when sleep, fatigue or sorenes
 
 ## Free ChatGPT handoff
 Open Ask ChatGPT from Today or Progress. Prepare an editable report of recent working sets, optionally include measurements/nutrition and recovery, copy and paste into ChatGPT. No paid API or external storage; sharing is explicit and manual. Existing ChatGPT access limits apply. Advice is not auto-applied.
+
+Progression safety: complete the full previous prescription before increasing load, use lighter recalibration after a gap longer than 21 days, and pause lifting on severe recovery flags or pain. No automatic increases in weekly volume beyond the base plan.

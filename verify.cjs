@@ -528,3 +528,13 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const q=build(data);assert.equal(q.count,1);assert.match(q.text,/100/);const payload=JSON.parse(q.text.slice(q.text.indexOf('\n\n')+2));assert.equal(payload.sessions.length,1);assert.equal(payload.sessions[0].exercises[0].sets.length,1);assert.equal(payload.sessions[0].exercises[0].sets[0].weight,100);for(const key of ['measurements','nutrition','recovery'])assert.equal(Object.hasOwn(payload,key),false);assert.doesNotMatch(JSON.stringify(payload.sessions),/999|OLD/);assert.match(build({...data,measure:true,recover:true}).text,/"waist": 34/);assert.match(build({...data,recover:true}).text,/"pain": true/);
  for(const [,js] of fs.readFileSync('coach.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);
 }
+
+// Progression requires the full previous prescription, recent evidence and adequate recovery.
+{
+ const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const a=ctx.window.PUPFIT_ADAPTIVE,d='2026-12-01',e={name:'Hip Thrust',setsTarget:2,min:8,max:12,size:'big'},row={weight:100,reps:12,done:true},p={setsTarget:3,effort:2,setData:[row,row]};
+ assert.equal(a.progression(e,p,d,'2026-11-29',{level:'ready'},'steady').action,'Repeat');
+ p.setData.push(row);assert.equal(a.progression(e,p,d,'2026-11-29',{level:'ready'},'steady').action,'Increase');
+ assert.equal(a.progression(e,p,d,'2026-11-29',{level:'light'},'steady').action,'Repeat');
+ assert.equal(a.progression(e,p,d,'2026-10-01',{level:'ready'},'steady').action,'Reduce');
+ const rest=run('2026-09-29',{pupfit_adaptive_recovery_v1:{'2026-09-29':{sleep:8,fatigue:2,sore:2,pain:true}}});rest.t.renderWorkout();assert.equal(rest.el('wTitle').textContent,'Recovery day');
+}

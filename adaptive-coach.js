@@ -9,7 +9,7 @@ function recovery(records,day){
  const severe=pain||sleep!==null&&sleep<5||fatigue!==null&&fatigue>=8||sore!==null&&sore>=8;
  const caution=severe||sleep!==null&&sleep<7||fatigue!==null&&fatigue>=6||sore!==null&&sore>=6;
  const complete=sleep!==null&&fatigue!==null&&sore!==null;
- return {level:severe?'rest':caution?'light':complete?'ready':'unknown',message:pain?'Stop painful movements; seek care if pain persists or is severe.':severe?'Take a recovery day. If choosing to train, keep it very easy and stop if symptoms worsen.':caution?'Reduce unlogged sets and avoid increasing resistance today.':complete?'Follow the planned session if you feel well.':'Log sleep, fatigue and soreness to personalize today’s session.'};
+ return {pain,level:severe?'rest':caution?'light':complete?'ready':'unknown',message:pain?'Stop painful movements; seek care if pain persists or is severe.':severe?'Take a recovery day. If choosing to train, keep it very easy and stop if symptoms worsen.':caution?'Reduce unlogged sets and avoid increasing resistance today.':complete?'Follow the planned session if you feel well.':'Log sleep, fatigue and soreness to personalize today’s session.'};
 }
 function history(sessions,name,day){
  return Object.values(sessions||{}).filter(s=>s&&s.date<day&&s.date>=shift(day,-42)&&['complete','partial'].includes(s.status)).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>{
@@ -33,6 +33,18 @@ function sets(d,sessions,day,recoveryState,intro){
  if(recoveryState.level==='light'||t.state==='down')return Math.max(1,base-1);
  return base;
 }
+function progression(ex,previous,day,priorDate,state,trendState){
+ const rows=(previous?.setData||[]).filter(x=>x.done&&number(x.reps)>0&&number(x.weight)>0);
+ if(!rows.length)return null;
+ const weights=rows.map(x=>number(x.weight)),last=weights[weights.length-1],effort=number(previous.effort);
+ const required=Math.max(ex.setsTarget||1,previous.setsTarget||1);
+ const stale=!priorDate||priorDate<shift(day,-21);
+ const tooHard=rows.some(x=>number(x.reps)<ex.min)||effort===0;
+ const canIncrease=!stale&&rows.length>=required&&weights.every(w=>w===last)&&rows.every(x=>number(x.reps)>=ex.max)&&effort!==null&&effort>=2&&['ready','unknown'].includes(state.level)&&trendState!=='down';
+ const factor=tooHard||stale?.95:canIncrease?(ex.size==='big'?1.05:1.025):1;
+ const load=Math.max(.5,Math.round(last*factor*2)/2);
+ return {load,action:tooHard||stale?'Reduce':canIncrease&&load>last?'Increase':'Repeat',stale};
+}
 function baseline(entry,ex){
  if(!entry||/^EGYM /.test(ex.name))return null;
  const w=valid(entry.weight,0.5,2000),reps=valid(entry.reps,1,30),rir=valid(entry.rir,0,5);
@@ -40,5 +52,5 @@ function baseline(entry,ex){
  const load=Math.max(.5,Math.floor(w*(reps<ex.min||rir<2?.95:1)*2)/2);
  return {load:load+' lb',action:'Baseline',text:'Based on your entered working set, start around '+load+' lb or the next lower available stack setting. Use clean reps and leave 2–3 in reserve.'};
 }
-root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,baseline};
+root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,baseline,progression};
 })(typeof window!=='undefined'?window:globalThis);
