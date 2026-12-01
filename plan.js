@@ -2,7 +2,7 @@
 window.PUPFIT_PLANS = {
   "1": {
     "name": "🍑 Lower A • Glutes + Hamstrings",
-    "note": "Priority glute and hamstring day. Use controlled full range, 2–3 reps in reserve, and 2–3 min rest for compounds.",
+    "note": "Priority glute and hamstring day. Use controlled full range, 2–3 reps in reserve, and 2–3 min rest for compounds. Calf raises finish the session; omit the final accessory if short on time.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -31,12 +31,19 @@ window.PUPFIT_PLANS = {
         12,
         20,
         "small"
+      ],
+      [
+        "Standing Calf Raise",
+        2,
+        12,
+        20,
+        "small"
       ]
     ]
   },
   "2": {
     "name": "💪 Upper A • Arms + Abs",
-    "note": "Build arms and abs while maintaining chest and back strength. Optional easy cardio only if recovered.",
+    "note": "Build arms and abs while maintaining chest and back strength. Optional easy cardio only if recovered. Added seated row for balanced back and posture.",
     "ex": [
       [
         "EGYM Chest Press",
@@ -50,6 +57,13 @@ window.PUPFIT_PLANS = {
         3,
         8,
         12,
+        "big"
+      ],
+      [
+        "EGYM Row",
+        2,
+        10,
+        15,
         "big"
       ],
       [
@@ -77,7 +91,7 @@ window.PUPFIT_PLANS = {
   },
   "3": {
     "name": "🌸 Lower B • Thighs + Outer Hips",
-    "note": "Optional moderate session; start with two sets per movement. Skip or shorten if Monday soreness persists or Friday performance suffers.",
+    "note": "Optional moderate thigh session. Add only if recovered from Monday and Friday performance is stable; skip if sore or fatigued.",
     "ex": [
       [
         "EGYM Leg Press",
@@ -111,7 +125,7 @@ window.PUPFIT_PLANS = {
   },
   "4": {
     "name": "💪 Upper B • Arms + Core",
-    "note": "Direct biceps, triceps and weighted abs with balanced upper-body work. No need to train to failure.",
+    "note": "Direct biceps, triceps and weighted abs with balanced upper-body work. No need to train to failure. Use rear-delt mode, not chest-fly mode, on the shared machine.",
     "ex": [
       [
         "EGYM Row",
@@ -126,6 +140,13 @@ window.PUPFIT_PLANS = {
         8,
         12,
         "big"
+      ],
+      [
+        "Pec Fly / Rear-Delt Machine",
+        2,
+        12,
+        20,
+        "small"
       ],
       [
         "Cable Lateral Raise",
@@ -159,7 +180,7 @@ window.PUPFIT_PLANS = {
   },
   "5": {
     "name": "🍑 Lower C • Glute Shape + Abs",
-    "note": "Glute and core priority; easy weekend activity only. Add reps before adding resistance.",
+    "note": "Glute and core priority. Kickbacks are an added accessory, not mandatory if fatigued; skip them if the station is unavailable or recovery is poor. Add reps before resistance.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -187,6 +208,13 @@ window.PUPFIT_PLANS = {
         2,
         12,
         20,
+        "small"
+      ],
+      [
+        "Glute Kickback Machine",
+        2,
+        12,
+        15,
         "small"
       ],
       [
@@ -268,5 +296,9 @@ window.PUPFIT_SWAPS = {
   "Pec Deck Chest Fly": [
     "Chest Fly Machine",
     "Cable Chest Fly"
+  ],
+  "Glute Kickback Machine": [
+    "Cable Glute Kickback",
+    "Standing Glute Kickback Machine"
   ]
 };
