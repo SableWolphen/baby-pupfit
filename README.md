@@ -82,3 +82,5 @@ Progression safety: complete the full previous prescription before increasing lo
 Transformation studio: daily care, goal modes, 14-day consistency review, up to 20 resized local progress photos and optional clinician-guided health journal. Studio records use separate local keys and are excluded from workout backup and coach export. Local storage is not encrypted; clearing browser data deletes it. No automatic medical dosing or photo-based predictions.
 
 Hybrid mode: enable in the half-marathon page, enter current longest run and typical weekly mileage. Tuesday and Wednesday easy runs after work, Sunday long run, Wednesday replaces optional lifting with mobility, Saturday recovery. Mileage advances only by explicit approval and is capped; race-week taper and recent Sunday run may reduce gym volume. No automatic race-readiness claims. Existing logs retained.
+
+Unified dashboard: Today shows weekly gym and running logs, Plan combines all seven days, Calendar includes actual run history. Running settings remain on the dedicated configuration page. Existing browser storage keys unchanged.

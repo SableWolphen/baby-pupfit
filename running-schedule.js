@@ -10,9 +10,10 @@ function weekFor(date){const s=read();return validDate(s.start)?Math.max(0,Math.
 function target(date,s=read(),state={level:'unknown'}){if(!validDate(date))return null;const d=new Date(date+'T12:00:00').getDay(),hybrid=s.enabled===true,race=validDate(s.race)?days(s.race,date):null;
 if(!hybrid){if(d===0)return{title:'Sunday optional easy run',description:'20–35 minutes conversational or rest.',miles:null};if(d===2||d===4)return{title:'Optional easy cardio',description:'15–25 minutes conversational; skip if fatigued.'};return null}
 if(state.level==='rest')return{title:'Recovery first',description:'Rest today; do not make up missed mileage.',hold:true};
+if(race===0)return{title:'Race day',description:'Half-marathon only if prepared and well; no automatic race readiness guarantee.',hold:true};
 if(d!==0&&d!==2&&d!==3)return null;
 if(state.level==='light')return{title:'Recovery option',description:'Rest or gentle walking if comfortable; skip running if fatigued.',hold:true};
-if(race!==null&&race===0)return{title:'Race day',description:'Half-marathon only if prepared and well. No automatic race readiness guarantee.',hold:true};
+
 const base=number(s.base),weekly=number(s.weekly),ready=base!==null&&base>0&&weekly!==null&&weekly>=base&&weekly>0;
 if(!ready)return{title:d===0?'Sunday easy run / walk': 'After-work easy run / walk',description:'Enter your recent running baseline first. Until then, keep any activity within your familiar comfortable duration.',hold:true};
 if(race!==null&&race>=0&&race<=7)return{title:'Race-week taper',description:'Short easy running or rest; reduce lifting and avoid hard efforts. Follow your clinician or coach if needed.',minutes:d===0?'15–20':'15–20'};

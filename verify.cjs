@@ -46,6 +46,7 @@ function run(date, seed = {}) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('plan.js', 'utf8'), ctx);
   vm.runInContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);
+  vm.runInContext(fs.readFileSync('running-schedule.js','utf8'),ctx);
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const anchor = 'renderToday();renderCalendar();renderGrowth();renderPlan();';
   assert.ok(js.includes(anchor), 'expected init anchor in index.html');
@@ -558,3 +559,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const r=run('2026-09-28'),p=r.t.plans;const sum=d=>p[d].ex.reduce((n,e)=>n+e[1],0);assert.equal(sum(3),4);assert.equal([1,2,4,5].reduce((n,d)=>n+sum(d),0),59);assert.equal(p[1].ex.find(e=>e[0]==='Booty Builder Hip Thrust')[1],3);}
 
 {const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,s={enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0};assert.equal(r.target('2026-12-03',s),null);assert.match(r.target('2026-12-02',s).title,/After-work/);assert.equal(r.target('2026-12-06',s).miles,3);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:true}).hold,true);assert.match(r.target('2026-12-06',{...s,race:'2026-12-12'}).title,/taper/);for(const [,js] of fs.readFileSync('half-marathon.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
+
+{const seed={pupfit_hybrid_v1:{enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0},'pupfit_run_2026-12-01':{miles:2,mins:25,done:true}};const r=run('2026-12-02',seed);assert.match(r.el('unifiedWeek').innerHTML,/HYBRID ATHLETE/);assert.match(r.el('todayCard').innerHTML,/Mobility/);assert.match(r.el('planList').innerHTML,/Saturday/);assert.match(r.el('planList').innerHTML,/Sunday/);assert.match(r.el('planList').innerHTML,/AFTER WORK/);assert.equal(r.t.getRun('2026-12-01').miles,2);assert.equal(r.t.session(),undefined);}
