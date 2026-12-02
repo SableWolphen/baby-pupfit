@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const tasks=[['clean','Gentle cleanser'],['moist','Moisturizer'],['spf','Morning sunscreen SPF 30+'],['evening','Evening cleanse and moisturize'],['protein','Meet personal protein target'],['water','Drink according to thirst and activity'],['creatine','Creatine if appropriate and chosen'],['recovery','Recovery check']];
+const tasks=[['clean','Gentle cleanser'],['moist','Moisturizer'],['spf','Morning sunscreen SPF 30+'],['evening','Evening cleanse and moisturize'],['protein','Meet personal protein target'],['water','Drink according to thirst and activity'],['creatine','Creatine if appropriate and chosen'],['recovery','Recovery check'],['mobility','Gentle mobility'],['voice','Optional voice practice']];
 function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function read(s,k,fallback={}){try{return JSON.parse(s.getItem(k))||fallback}catch{return fallback}}
 function toggle(data,date,key){if(!tasks.some(t=>t[0]===key))return data;return {...data,[date]:{...data[date],[key]:!data[date]?.[key]}}}
@@ -7,5 +7,8 @@ function review(data,date){const d=new Date(date+'T12:00:00');let days=0,done=0;
 const goals=[['face','Feminine face'],['glutes','Rounder glutes'],['hips','Curvier hips'],['thighs','Fuller thighs'],['waist','Defined waist'],['abs','Visible abs'],['chest','Flat chest'],['function','Preserve sexual function'],['voice','Feminine voice']];
 function normalize(v={}){return Object.fromEntries(goals.map(([k])=>[k,Number.isInteger(v[k])&&v[k]>=0&&v[k]<=10?v[k]:5]))}
 function guidance(v){const g=normalize(v),a=[];if(g.face>=8)a.push('Prioritize consistent skincare, short feminine styling and facial hair reduction if desired.');if(Math.max(g.glutes,g.hips,g.thighs)>=8)a.push('Prioritize existing lower-body specialization; progress resistance only when recovered.');if(Math.max(g.waist,g.abs)>=8)a.push('Review waist and strength trends every two weeks; avoid aggressive calorie restriction.');if(Math.max(g.chest,g.function)>=8)a.push('Discuss breast development and sexual-function trade-offs before hormone treatment; no regimen guarantees preservation.');if(g.voice>0)a.push('Optional gentle voice practice for a few minutes; stop if strained or hoarse.');return a}
-root.PUPFIT_TRANSFORM={tasks,day,read,toggle,review,goals,normalize,guidance};
+function activeTasks(g){const n=normalize(g);return tasks.filter(([k])=>k!=='voice'||n.voice>0)}
+function nextTask(data,date,g){return activeTasks(g).find(([k])=>!data[date]?.[k])||null}
+function ratio(rows){return Object.entries(rows||{}).sort(([a],[b])=>a.localeCompare(b)).filter(([,v])=>v&&Number(v.waist)>0&&Number(v.hips)>0).map(([date,v])=>({date,ratio:Number(v.waist)/Number(v.hips)}))}
+root.PUPFIT_TRANSFORM={tasks,day,read,toggle,review,goals,normalize,guidance,activeTasks,nextTask,ratio};
 })(typeof window!=='undefined'?window:globalThis);
