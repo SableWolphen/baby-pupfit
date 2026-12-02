@@ -84,3 +84,5 @@ Transformation studio: daily care, goal modes, 14-day consistency review, up to 
 Hybrid mode: enable in the half-marathon page, enter current longest run and typical weekly mileage. Tuesday and Wednesday easy runs after work, Sunday long run, Wednesday replaces optional lifting with mobility, Saturday recovery. Mileage advances only by explicit approval and is capped; race-week taper and recent Sunday run may reduce gym volume. No automatic race-readiness claims. Existing logs retained.
 
 Unified dashboard: Today shows weekly gym and running logs, Plan combines all seven days, Calendar includes actual run history. Running settings remain on the dedicated configuration page. Existing browser storage keys unchanged.
+
+Unified follow-up: Friday and Monday lower-body reductions use the shared strength scheduler, race day and following day have no scheduled lifting, calendar reminders include separate evening and Sunday run times, and optional coach exports include run history. Local data is not transmitted automatically.
