@@ -88,3 +88,5 @@ Unified dashboard: Today shows weekly gym and running logs, Plan combines all se
 Unified follow-up: Friday and Monday lower-body reductions use the shared strength scheduler, race day and following day have no scheduled lifting, calendar reminders include separate evening and Sunday run times, and optional coach exports include run history. Local data is not transmitted automatically.
 
 28-day focus sprint: optional local progress layer with four weekly phases, real gym/run totals, daily care checkboxes and measurement comparisons. No changes to underlying strength or race prescriptions, no body-shape guarantee, no automatic upload.
+
+Unified daily-first refresh: Today prioritizes today's training and recovery, direct care checkboxes share Studio storage, optional routines are collapsed, Progress summarizes real running and measurements, and both existing run log formats contribute to totals. No change to EGYM calibration or training volume.
