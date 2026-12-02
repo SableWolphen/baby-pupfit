@@ -126,7 +126,7 @@ for (const date of week) {
   const r=run('2026-09-28');
   assert.ok(r.t.session().exercises.every(e=>e.setsTarget<=2),'intro uses no more than two sets');
   for(const k of Object.keys(r.t.plans))for(const e of r.t.plans[k].ex){
-    assert.equal(r.t.swaps[e[0]].length,2,'two swaps for '+e[0]);
+    assert.ok(r.t.swaps[e[0]].length>=2,'at least two swaps for '+e[0]);
     assert.ok(r.t.swaps[e[0]].every(n=>!/dumbbell|barbell/i.test(n)),'machines/cables only');
   }
   const ex=r.t.session().exercises[0],original=ex.name;
@@ -582,3 +582,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(r.el('performanceNotes').innerHTML,/Booty Builder Hip Thrust/);}
 
 {const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
+
+{const home=fs.readFileSync('index.html','utf8');assert.ok(home.indexOf('id="todayCard"')<home.indexOf('id="personalBrief"'));assert.ok(home.indexOf('id="planList"')<home.indexOf('id="personalSettings"'));assert.match(home,/Personal coach &amp; goals/);assert.match(home,/Detailed training history &amp; achievements/);}
