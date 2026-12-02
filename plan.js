@@ -273,6 +273,7 @@ window.PUPFIT_SWAPS = {
   ],
   "Booty Builder Hip Thrust": [
     "Glute Kickback Machine",
+    "Cable Glute Kickback",
     "Smith Machine Hip Thrust"
   ],
   "EGYM Leg Curl": [

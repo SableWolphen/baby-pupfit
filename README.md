@@ -96,3 +96,5 @@ Adaptive week coach: reviews missed core strength sessions in the current calend
 Personal coach: five local modes and 15/30/45/60-minute approximate lifting options, daily guidance, early strength trend review and appearance guide. Existing nutrition review and hybrid running baseline remain authoritative; no automatic calorie or mileage changes. All preferences stay local.
 
 Performance coaching: completed conventional working sets and effort guide future set targets and weight recommendations, with conservative restoration to the existing plan cap. Extra sets remain optional; EGYM remains calibrated by the machine. Today includes a transparent per-machine explanation.
+
+Machine Busy picker offers unused alternatives, preserves logged sets, and optionally remembers preferences. Kickback substitutions use 12–15 reps per leg without increasing set budget; reset preferences in Plan.
