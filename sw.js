@@ -1,6 +1,6 @@
-const C = 'pupfit-v49';
+const C = 'pupfit-v50';
 const A = ['./', './index.html', './machine-plan.html', './meals.html', './progress.html', './physique-goal.html', './recomposition.html',
-  './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './week-coach.js', './personal-coach.js', './appearance.html', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+  './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './week-coach.js', './personal-coach.js', './appearance.html', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './polish.css?v=50', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting()));
 });
@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
     }).catch(async () => (await caches.match(e.request)) || caches.match('./index.html')));
     return;
   }
+  if (['style','script'].includes(e.request.destination)) { e.respondWith(fetch(e.request,{cache:'no-cache'}).then(res=>{if(!res.ok)throw Error('asset unavailable');const copy=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,copy)));return res;}).catch(()=>caches.match(e.request)));return; }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(C).then(c => c.put(e.request, copy))); }
     return res;

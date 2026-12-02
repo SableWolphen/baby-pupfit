@@ -33,7 +33,7 @@ function makeStorage(seed) {
 function run(date, seed = {}) {
   const elements = new Map();
   const el = id => { if (!elements.has(id)) elements.set(id, mkEl(id)); return elements.get(id); };
-  const storage = makeStorage(seed);
+  const storage = makeStorage({pupfit_personal_coach_v1:{mode:'balanced',minutes:60},...seed});
   const RealDate = Date;
   class FakeDate extends RealDate {
     constructor(...a) { super(...(a.length ? a : [date + 'T12:00:00'])); }
@@ -275,7 +275,7 @@ for (const date of week) {
   assert.doesNotMatch(r.el('todayExercises').innerHTML, /data-qw/);
   assert.doesNotMatch(r.el('todayExercises').innerHTML, /data-qr/);
   assert.match(r.el('todayExercises').innerHTML, /data-homecheck/);
-  assert.match(r.el('todayExercises').innerHTML, /class="card foldCard"/);
+  assert.match(r.el('todayExercises').innerHTML, /class="card foldCard(?: homeRow)?"/);
 
   // climbing weights -> up trend + On track verdict (4 sessions this week)
   const sess = {};
@@ -584,3 +584,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const r=run('2026-12-07');assert.match(r.el('todayCard').innerHTML,/id="start"/);assert.match(r.el('todayCard').innerHTML,/Workout progress/);assert.doesNotMatch(r.el('todayExercises').innerHTML,/id="start"/);const html=fs.readFileSync('index.html','utf8');assert.match(html,/class="rowIcon"/);assert.match(html,/class="headerCalendar"/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[1],{mode:'shape',minutes:60}),b=C.adjust(p[2],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[1].ex.reduce((s,e)=>s+e[1],0));assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
+
+{const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('polish.css?v=50'));assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
