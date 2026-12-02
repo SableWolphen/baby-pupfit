@@ -187,12 +187,8 @@ for (const date of week) {
   for (const k of Object.keys(r.t.plans)) for (const e of r.t.plans[k].ex) names.add(e[0]);
   for (const n of names) assert.ok((r.t.swaps[n] || []).length > 0, 'swap for ' + n);
   const s = r.t.session(), e = s.exercises[0], n0 = e.name;
-  r.t.cycleSwap(e);
-  assert.equal(e.name, r.t.swaps[n0][0]);
-  r.t.cycleSwap(e);
-  assert.equal(e.name, r.t.swaps[n0][1]);
-  r.t.cycleSwap(e);
-  assert.equal(e.name, n0);
+  for(const alt of r.t.swaps[n0]){r.t.cycleSwap(e);assert.equal(e.name,alt);}
+  r.t.cycleSwap(e);assert.equal(e.name,n0);
 
   // e1RM + spark chart.
   assert.equal(r.t.e1rm(100, 10), 133.3);
@@ -584,3 +580,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
 
 {const home=fs.readFileSync('index.html','utf8');assert.ok(home.indexOf('id="todayCard"')<home.indexOf('id="personalBrief"'));assert.ok(home.indexOf('id="planList"')<home.indexOf('id="personalSettings"'));assert.match(home,/Personal coach &amp; goals/);assert.match(home,/Detailed training history &amp; achievements/);}
+
+{const r=run('2026-12-07');assert.match(r.el('todayCard').innerHTML,/id="start"/);assert.match(r.el('todayCard').innerHTML,/Workout progress/);assert.doesNotMatch(r.el('todayExercises').innerHTML,/id="start"/);const html=fs.readFileSync('index.html','utf8');assert.match(html,/class="rowIcon"/);assert.match(html,/class="headerCalendar"/);}
