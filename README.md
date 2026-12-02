@@ -94,3 +94,5 @@ Unified daily-first refresh: Today prioritizes today's training and recovery, di
 Adaptive week coach: reviews missed core strength sessions in the current calendar week, consolidates priority exercises into compatible remaining sessions without adding sets, respects logged work and protected Sunday running. Manual recovery no longer moves or overwrites dated session records. Optional switch in Plan.
 
 Personal coach: five local modes and 15/30/45/60-minute approximate lifting options, daily guidance, early strength trend review and appearance guide. Existing nutrition review and hybrid running baseline remain authoritative; no automatic calorie or mileage changes. All preferences stay local.
+
+Performance coaching: completed conventional working sets and effort guide future set targets and weight recommendations, with conservative restoration to the existing plan cap. Extra sets remain optional; EGYM remains calibrated by the machine. Today includes a transparent per-machine explanation.
