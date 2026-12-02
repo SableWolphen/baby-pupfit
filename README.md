@@ -90,3 +90,5 @@ Unified follow-up: Friday and Monday lower-body reductions use the shared streng
 28-day focus sprint: optional local progress layer with four weekly phases, real gym/run totals, daily care checkboxes and measurement comparisons. No changes to underlying strength or race prescriptions, no body-shape guarantee, no automatic upload.
 
 Unified daily-first refresh: Today prioritizes today's training and recovery, direct care checkboxes share Studio storage, optional routines are collapsed, Progress summarizes real running and measurements, and both existing run log formats contribute to totals. No change to EGYM calibration or training volume.
+
+Adaptive week coach: reviews missed core strength sessions in the current calendar week, consolidates priority exercises into compatible remaining sessions without adding sets, respects logged work and protected Sunday running. Manual recovery no longer moves or overwrites dated session records. Optional switch in Plan.

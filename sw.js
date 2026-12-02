@@ -1,6 +1,6 @@
-const C = 'pupfit-v40';
+const C = 'pupfit-v41';
 const A = ['./', './index.html', './machine-plan.html', './meals.html', './progress.html', './physique-goal.html', './recomposition.html',
-  './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+  './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './week-coach.js', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting()));
 });

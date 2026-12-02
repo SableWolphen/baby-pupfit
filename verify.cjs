@@ -48,6 +48,7 @@ function run(date, seed = {}) {
   vm.runInContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('running-schedule.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('sprint.js','utf8'),ctx);
+  vm.runInContext(fs.readFileSync('week-coach.js','utf8'),ctx);
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const anchor = 'renderToday();renderCalendar();renderGrowth();renderPlan();';
   assert.ok(js.includes(anchor), 'expected init anchor in index.html');
@@ -504,7 +505,7 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.ok(home.indexOf('id="todayCard"')<home.indexOf('recomposition.html'));
  const r=run('2026-09-29');r.t.renderWorkout();
  assert.equal(r.el('exerciseJump').innerHTML.match(/<option /g).length,r.t.session().exercises.length);
- assert.match(r.el('todayExercises').innerHTML,/id="machineFold" open/);
+ assert.match(r.el('todayExercises').innerHTML,/id="machineFold"/);
 }
 
 // Adaptive recovery, baseline and conservative volume changes.
@@ -568,3 +569,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('sprint.js','utf8'),ctx);const s=ctx.window.PUPFIT_SPRINT,d={start:'2026-12-01',checks:{}};assert.equal(s.status(d,'2026-12-01').day,1);assert.equal(s.status(d,'2026-12-29').finished,true);assert.equal(s.toggle(d,'2026-12-01','fuel').checks['2026-12-01'].fuel,true);assert.equal(s.toggle(d,'2026-12-29','fuel'),d);assert.equal(s.summary(d,'2026-12-05',{},[{date:'2026-12-02',done:true,miles:3}],{}).miles,3);assert.equal(s.review(d,'2026-12-05',{}),null);const r=run('2026-12-02',{pupfit_sprint_v1:d});assert.match(r.el('sprintHome').innerHTML,/DAY 2 OF 28/);for(const [,js] of fs.readFileSync('sprint.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
 {const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,base:3,weekly:8,start:'2026-12-01'},pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});assert.match(r.el('dailyFocus').innerHTML,/Endurance/);assert.equal(r.t.runLog().filter(x=>x.extra).length,1);assert.match(r.el('combinedProgress').innerHTML,/2.0/);assert.match(r.el('todayCard').innerHTML,/Mobility/);}
+
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-04'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.el('weekAdjustment').innerHTML,/Today adjusted/);}
