@@ -12,36 +12,36 @@ EōS machine/cable program for glute and thigh development, stronger arms and co
 - EGYM Leg Extension: 2 × 10–15
 - Standing Calf Raise: 2 × 12–20
 
-Glute and thigh priority. Use controlled full range, 2–3 reps in reserve, and 2–3 minutes rest for compounds. Skip calf work if time or recovery is limited.
+Primary glute and thigh growth session. Hip thrust and leg press first. Controlled comfortable range, 2–3 reps in reserve and 2–3 minutes rest for compounds. Calves optional if fatigued.
 
 ### Tuesday — 💪 Upper A • Arms + Abs
 - EGYM Chest Press: 2 × 8–12
 - ISO-Lateral Lat Pulldown: 3 × 8–12
 - EGYM Row: 2 × 10–15
-- EGYM Biceps Curl: 3 × 10–15
-- EGYM Triceps Press: 3 × 10–15
+- EGYM Biceps Curl: 2 × 10–15
+- EGYM Triceps Press: 2 × 10–15
 - Ab Crunch Machine: 3 × 10–15
 
-Build arms and abs while maintaining chest and back strength. Optional easy cardio only if recovered. Added seated row for balanced back and posture.
+Maintain balanced chest and back strength; moderate direct arm work and weighted abs. Keep two or three reps in reserve.
 
 ### Wednesday (optional) — 🌸 Lower B • Thighs + Outer Hips
-- EGYM Leg Press: 2 × 10–15
-- EGYM Leg Extension: 2 × 10–15
-- EGYM Leg Curl: 2 × 10–15
-- Booty Builder Hip Abduction: 2 × 15–20
+- EGYM Leg Press: 1 × 10–15
+- EGYM Leg Extension: 1 × 10–15
+- EGYM Leg Curl: 1 × 10–15
+- Booty Builder Hip Abduction: 1 × 15–20
 
-Optional lighter thigh and outer-hip day. Only perform when Monday soreness is mild and energy is normal; otherwise walk or rest. No make-up sets.
+Optional technique and outer-hip session: one set per exercise, three or more reps in reserve. Skip unless recovered and Friday performance is stable. Never make up missed sets.
 
 ### Thursday — 💪 Upper B • Arms + Core
-- EGYM Row: 3 × 8–12
+- EGYM Row: 2 × 8–12
 - EGYM Chest Press: 2 × 8–12
 - Pec Fly / Rear-Delt Machine: 2 × 12–20
 - Cable Lateral Raise: 2 × 12–20
-- EGYM Biceps Curl: 3 × 10–15
-- EGYM Triceps Press: 3 × 10–15
+- EGYM Biceps Curl: 2 × 10–15
+- EGYM Triceps Press: 2 × 10–15
 - Ab Crunch Machine: 3 × 10–15
 
-Direct biceps, triceps and weighted abs with balanced upper-body work. No need to train to failure. Use rear-delt mode, not chest-fly mode, on the shared machine.
+Balanced upper-body maintenance and core. Use rear-delt mode, not chest-fly mode. Moderate arm volume leaves recovery for Friday.
 
 ### Friday — 🍑 Lower C • Glute Shape + Abs
 - Booty Builder Hip Thrust: 3 × 10–15
@@ -52,9 +52,9 @@ Direct biceps, triceps and weighted abs with balanced upper-body work. No need t
 - Glute Kickback Machine: 2 × 12–15
 - Ab Crunch Machine: 2 × 10–15
 
-Glutes and thighs first; finish with weighted abs. Kickbacks are optional when fatigued. Use controlled reps and increase resistance only when earned.
+Primary lower-body hypertrophy session. Controlled hip thrusts, leg presses and leg curls; finish with abduction, kickbacks and abs. No forced reps. Skip kickbacks if fatigued.
 
-Saturday: rest or gentle mobility. Sunday: easy walk or optional conversational run; keep at least one full rest day. Wednesday is not required. Prioritize progression over extra volume.
+Saturday: rest or gentle mobility. Sunday: optional conversational run or walk. Four core lifting days; Wednesday is optional. Prioritize progressive overload over extra sets.
 
 ## Progression
 Warm up 5–10 minutes, then lighter practice sets. Start with two working sets if adapting; the app uses introductory volume for the first three logged lifting sessions. Extend introductory volume if needed. Aim for 2–3 reps in reserve, rest 2–3 minutes for compounds and 90–120 seconds for accessories. When every set reaches the upper rep target at the same load with at least two reps left, use the smallest available increase. EGYM follows calibrated resistance; never override programmed loads. If recovery declines, reduce sets or rest. Never make up missed sets.

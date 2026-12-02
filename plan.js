@@ -2,7 +2,7 @@
 window.PUPFIT_PLANS = {
   "1": {
     "name": "🍑 Lower A • Glutes + Hamstrings",
-    "note": "Glute and thigh priority. Use controlled full range, 2–3 reps in reserve, and 2–3 minutes rest for compounds. Skip calf work if time or recovery is limited.",
+    "note": "Primary glute and thigh growth session. Hip thrust and leg press first. Controlled comfortable range, 2–3 reps in reserve and 2–3 minutes rest for compounds. Calves optional if fatigued.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
@@ -50,7 +50,7 @@ window.PUPFIT_PLANS = {
   },
   "2": {
     "name": "💪 Upper A • Arms + Abs",
-    "note": "Build arms and abs while maintaining chest and back strength. Optional easy cardio only if recovered. Added seated row for balanced back and posture.",
+    "note": "Maintain balanced chest and back strength; moderate direct arm work and weighted abs. Keep two or three reps in reserve.",
     "ex": [
       [
         "EGYM Chest Press",
@@ -75,14 +75,14 @@ window.PUPFIT_PLANS = {
       ],
       [
         "EGYM Biceps Curl",
-        3,
+        2,
         10,
         15,
         "small"
       ],
       [
         "EGYM Triceps Press",
-        3,
+        2,
         10,
         15,
         "small"
@@ -98,32 +98,32 @@ window.PUPFIT_PLANS = {
   },
   "3": {
     "name": "🌸 Lower B • Thighs + Outer Hips",
-    "note": "Optional lighter thigh and outer-hip day. Only perform when Monday soreness is mild and energy is normal; otherwise walk or rest. No make-up sets.",
+    "note": "Optional technique and outer-hip session: one set per exercise, three or more reps in reserve. Skip unless recovered and Friday performance is stable. Never make up missed sets.",
     "ex": [
       [
         "EGYM Leg Press",
-        2,
+        1,
         10,
         15,
         "big"
       ],
       [
         "EGYM Leg Extension",
-        2,
+        1,
         10,
         15,
         "small"
       ],
       [
         "EGYM Leg Curl",
-        2,
+        1,
         10,
         15,
         "small"
       ],
       [
         "Booty Builder Hip Abduction",
-        2,
+        1,
         15,
         20,
         "small"
@@ -132,11 +132,11 @@ window.PUPFIT_PLANS = {
   },
   "4": {
     "name": "💪 Upper B • Arms + Core",
-    "note": "Direct biceps, triceps and weighted abs with balanced upper-body work. No need to train to failure. Use rear-delt mode, not chest-fly mode, on the shared machine.",
+    "note": "Balanced upper-body maintenance and core. Use rear-delt mode, not chest-fly mode. Moderate arm volume leaves recovery for Friday.",
     "ex": [
       [
         "EGYM Row",
-        3,
+        2,
         8,
         12,
         "big"
@@ -164,14 +164,14 @@ window.PUPFIT_PLANS = {
       ],
       [
         "EGYM Biceps Curl",
-        3,
+        2,
         10,
         15,
         "small"
       ],
       [
         "EGYM Triceps Press",
-        3,
+        2,
         10,
         15,
         "small"
@@ -187,7 +187,7 @@ window.PUPFIT_PLANS = {
   },
   "5": {
     "name": "🍑 Lower C • Glute Shape + Abs",
-    "note": "Glutes and thighs first; finish with weighted abs. Kickbacks are optional when fatigued. Use controlled reps and increase resistance only when earned.",
+    "note": "Primary lower-body hypertrophy session. Controlled hip thrusts, leg presses and leg curls; finish with abduction, kickbacks and abs. No forced reps. Skip kickbacks if fatigued.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
