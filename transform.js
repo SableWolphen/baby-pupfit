@@ -4,5 +4,8 @@ function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padSta
 function read(s,k,fallback={}){try{return JSON.parse(s.getItem(k))||fallback}catch{return fallback}}
 function toggle(data,date,key){if(!tasks.some(t=>t[0]===key))return data;return {...data,[date]:{...data[date],[key]:!data[date]?.[key]}}}
 function review(data,date){const d=new Date(date+'T12:00:00');let days=0,done=0;for(let i=0;i<14;i++){const row=data[day(d)]||{};if(tasks.some(([k])=>row[k]))days++;done+=tasks.filter(([k])=>row[k]).length;d.setDate(d.getDate()-1)}return {days,done}}
-root.PUPFIT_TRANSFORM={tasks,day,read,toggle,review};
+const goals=[['face','Feminine face'],['glutes','Rounder glutes'],['hips','Curvier hips'],['thighs','Fuller thighs'],['waist','Defined waist'],['abs','Visible abs'],['chest','Flat chest'],['function','Preserve sexual function'],['voice','Feminine voice']];
+function normalize(v={}){return Object.fromEntries(goals.map(([k])=>[k,Number.isInteger(v[k])&&v[k]>=0&&v[k]<=10?v[k]:5]))}
+function guidance(v){const g=normalize(v),a=[];if(g.face>=8)a.push('Prioritize consistent skincare, short feminine styling and facial hair reduction if desired.');if(Math.max(g.glutes,g.hips,g.thighs)>=8)a.push('Prioritize existing lower-body specialization; progress resistance only when recovered.');if(Math.max(g.waist,g.abs)>=8)a.push('Review waist and strength trends every two weeks; avoid aggressive calorie restriction.');if(Math.max(g.chest,g.function)>=8)a.push('Discuss breast development and sexual-function trade-offs before hormone treatment; no regimen guarantees preservation.');if(g.voice>0)a.push('Optional gentle voice practice for a few minutes; stop if strained or hoarse.');return a}
+root.PUPFIT_TRANSFORM={tasks,day,read,toggle,review,goals,normalize,guidance};
 })(typeof window!=='undefined'?window:globalThis);
