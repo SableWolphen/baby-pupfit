@@ -1,16 +1,26 @@
-/* Shared running schedule for Baby PupFit. Read-only: never rewrites workout logs. */
-(function(root){
-'use strict';
-const START='2026-10-26';
-const long=[3,3,3.5,3,4,4.5,3.5,5,5.5,4.5,6,6.5,5,7,8,6,9,10,7,13.1];
+(function(root){'use strict';
+const KEY='pupfit_hybrid_v1';
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function saved(){try{return JSON.parse(localStorage.getItem('pupfit_running_v1')||'{}')||{}}catch(e){return{}}}
-function weekFor(date){const d=new Date(date+'T12:00:00'),start=new Date(START+'T12:00:00');return Math.max(0,Math.min(19,Math.floor((d-start)/(86400000*7))))}
-function forDate(date){const d=new Date(date+'T12:00:00');if(!Number.isFinite(d.getTime()))return null;const day=d.getDay(),w=weekFor(date),base=Number(saved().base ?? 3);
-if(day===0)return{title:'Sunday optional easy run',description:'Physique priority: 20–35 minutes conversational, or rest. Use separate half-marathon plan if race training is the priority.',miles:null,week:w+1};
-if(day===2)return{title:'Tuesday optional easy cardio',description:'15–25 minutes conversational after upper body; skip if fatigued.',minutes:'15–25',week:w+1};
-if(day===4)return{title:'Thursday optional easy cardio',description:'15–25 minutes conversational; skip if legs need recovery.',minutes:'15–25',week:w+1};
-return null;
+function shift(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}}
+function number(v){return v!==''&&v!=null&&Number.isFinite(Number(v))?Number(v):null}
+function validDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))}
+function days(a,b){return Math.round((Date.parse(a)-Date.parse(b))/86400000)}
+function weekFor(date){const s=read();return validDate(s.start)?Math.max(0,Math.floor(days(date,s.start)/7)):0}
+function target(date,s=read(),state={level:'unknown'}){if(!validDate(date))return null;const d=new Date(date+'T12:00:00').getDay(),hybrid=s.enabled===true,race=validDate(s.race)?days(s.race,date):null;
+if(!hybrid){if(d===0)return{title:'Sunday optional easy run',description:'20–35 minutes conversational or rest.',miles:null};if(d===2||d===4)return{title:'Optional easy cardio',description:'15–25 minutes conversational; skip if fatigued.'};return null}
+if(state.level==='rest')return{title:'Recovery first',description:'Rest today; do not make up missed mileage.',hold:true};
+if(d!==0&&d!==2&&d!==3)return null;
+if(state.level==='light')return{title:'Recovery option',description:'Rest or gentle walking if comfortable; skip running if fatigued.',hold:true};
+if(race!==null&&race===0)return{title:'Race day',description:'Half-marathon only if prepared and well. No automatic race readiness guarantee.',hold:true};
+const base=number(s.base),weekly=number(s.weekly),ready=base!==null&&base>0&&weekly!==null&&weekly>=base&&weekly>0;
+if(!ready)return{title:d===0?'Sunday easy run / walk': 'After-work easy run / walk',description:'Enter your recent running baseline first. Until then, keep any activity within your familiar comfortable duration.',hold:true};
+if(race!==null&&race>=0&&race<=7)return{title:'Race-week taper',description:'Short easy running or rest; reduce lifting and avoid hard efforts. Follow your clinician or coach if needed.',minutes:d===0?'15–20':'15–20'};
+const w=validDate(s.start)?Math.max(0,Math.floor(days(date,s.start)/7)):0;
+const approved=Math.max(0,Math.min(w,Math.floor(number(s.approved)||0))),step=Math.min(.5,base*.1,weekly*.05),build=base+Math.floor((approved+1)*.75)*step,cut=approved>0&&(approved+1)%4===0;
+const miles=Math.floor(Math.min(10,weekly*.6,cut?build*.8:build)*10)/10;
+return d===0?{title:'Sunday long easy run',description:'Conversational pace; walk breaks welcome. Repeat a week if recovery suffers.',miles:miles>0?miles:null}:{title:'After-work easy run',description:'Conversational pace. Keep within recent weekly mileage; walk or shorten as needed.',minutes:weekly<6?'10–15':weekly<12?'15–25':'20–30'};
 }
-root.PUPFIT_RUNNING={forDate,weekFor,start:START};
+function forDate(date){return target(date)}
+root.PUPFIT_RUNNING={forDate,weekFor,target,read,shift,days,KEY};
 })(window);

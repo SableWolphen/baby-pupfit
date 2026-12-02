@@ -80,3 +80,5 @@ Open Ask ChatGPT from Today or Progress. Prepare an editable report of recent wo
 Progression safety: complete the full previous prescription before increasing load, use lighter recalibration after a gap longer than 21 days, and pause lifting on severe recovery flags or pain. No automatic increases in weekly volume beyond the base plan.
 
 Transformation studio: daily care, goal modes, 14-day consistency review, up to 20 resized local progress photos and optional clinician-guided health journal. Studio records use separate local keys and are excluded from workout backup and coach export. Local storage is not encrypted; clearing browser data deletes it. No automatic medical dosing or photo-based predictions.
+
+Hybrid mode: enable in the half-marathon page, enter current longest run and typical weekly mileage. Tuesday and Wednesday easy runs after work, Sunday long run, Wednesday replaces optional lifting with mobility, Saturday recovery. Mileage advances only by explicit approval and is capped; race-week taper and recent Sunday run may reduce gym volume. No automatic race-readiness claims. Existing logs retained.
