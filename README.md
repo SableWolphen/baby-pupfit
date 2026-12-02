@@ -86,3 +86,5 @@ Hybrid mode: enable in the half-marathon page, enter current longest run and typ
 Unified dashboard: Today shows weekly gym and running logs, Plan combines all seven days, Calendar includes actual run history. Running settings remain on the dedicated configuration page. Existing browser storage keys unchanged.
 
 Unified follow-up: Friday and Monday lower-body reductions use the shared strength scheduler, race day and following day have no scheduled lifting, calendar reminders include separate evening and Sunday run times, and optional coach exports include run history. Local data is not transmitted automatically.
+
+28-day focus sprint: optional local progress layer with four weekly phases, real gym/run totals, daily care checkboxes and measurement comparisons. No changes to underlying strength or race prescriptions, no body-shape guarantee, no automatic upload.
