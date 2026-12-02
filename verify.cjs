@@ -163,7 +163,7 @@ for (const date of week) {
  const r2=run('2026-10-02'),ss=r2.t.session();
  assert.equal(ss.carriedFrom,undefined);
  assert.equal(ss.exercises.length,r2.t.plans[5].ex.length);
- assert.match(r2.el('todayExercises').innerHTML,/Start today.s workout/);
+ assert.match(r2.el('todayCard').innerHTML,/Start workout/);
  const r3=run('2026-10-03');r3.t.renderCalendar();
  assert.match(r3.el('calendar').innerHTML,/missed/);
 }
@@ -320,7 +320,7 @@ for (const date of week) {
 // 13. Whole-workout check-off.
 {
   const r = run('2026-09-28');
-  assert.match(r.el('todayExercises').innerHTML, /Start today.s workout/);
+  assert.match(r.el('todayCard').innerHTML,/Start workout/);
   assert.match(r.el('todayExercises').innerHTML, /TAP TO LOG SETS/);
   const s = r.t.session();
   assert.ok(s.status !== 'complete', 'starts incomplete');
@@ -582,3 +582,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const home=fs.readFileSync('index.html','utf8');assert.ok(home.indexOf('id="todayCard"')<home.indexOf('id="personalBrief"'));assert.ok(home.indexOf('id="planList"')<home.indexOf('id="personalSettings"'));assert.match(home,/Personal coach &amp; goals/);assert.match(home,/Detailed training history &amp; achievements/);}
 
 {const r=run('2026-12-07');assert.match(r.el('todayCard').innerHTML,/id="start"/);assert.match(r.el('todayCard').innerHTML,/Workout progress/);assert.doesNotMatch(r.el('todayExercises').innerHTML,/id="start"/);const html=fs.readFileSync('index.html','utf8');assert.match(html,/class="rowIcon"/);assert.match(html,/class="headerCalendar"/);}
+
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[1],{mode:'shape',minutes:60}),b=C.adjust(p[2],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[1].ex.reduce((s,e)=>s+e[1],0));assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
