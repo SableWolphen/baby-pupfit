@@ -78,3 +78,5 @@ Daily recovery check reduces unlogged set targets when sleep, fatigue or sorenes
 Open Ask ChatGPT from Today or Progress. Prepare an editable report of recent working sets, optionally include measurements/nutrition and recovery, copy and paste into ChatGPT. No paid API or external storage; sharing is explicit and manual. Existing ChatGPT access limits apply. Advice is not auto-applied.
 
 Progression safety: complete the full previous prescription before increasing load, use lighter recalibration after a gap longer than 21 days, and pause lifting on severe recovery flags or pain. No automatic increases in weekly volume beyond the base plan.
+
+Transformation studio: daily care, goal modes, 14-day consistency review, up to 20 resized local progress photos and optional clinician-guided health journal. Studio records use separate local keys and are excluded from workout backup and coach export. Local storage is not encrypted; clearing browser data deletes it. No automatic medical dosing or photo-based predictions.

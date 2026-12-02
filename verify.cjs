@@ -547,3 +547,6 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const saved=JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'));assert.equal(saved[d],true);
  r.el('pelvicDone').onclick();assert.equal(JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'))[d],undefined);
 }
+
+// Transformation studio: pure daily toggles, date-local review and privacy isolation.
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('transform.js','utf8'),ctx);const t=ctx.window.PUPFIT_TRANSFORM,d='2026-12-01';let a=t.toggle({},d,'clean');assert.equal(a[d].clean,true);assert.equal(t.review(a,d).days,1);assert.equal(t.toggle(a,d,'clean')[d].clean,false);assert.equal(t.toggle(a,d,'unknown'),a);assert.equal(t.review({'2026-10-01':{clean:true}},d).days,0);new vm.Script(fs.readFileSync('transform-ui.js','utf8'));const ui=fs.readFileSync('transform-ui.js','utf8');assert.doesNotMatch(ui,/fetch\(|XMLHttpRequest|sendBeacon|pupfit_/);assert.match(fs.readFileSync('sw.js','utf8'),/transform\.html/);assert.match(fs.readFileSync('index.html','utf8'),/href="transform\.html"/);}
