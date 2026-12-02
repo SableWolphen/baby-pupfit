@@ -49,10 +49,11 @@ function run(date, seed = {}) {
   vm.runInContext(fs.readFileSync('running-schedule.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('sprint.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('week-coach.js','utf8'),ctx);
+  vm.runInContext(fs.readFileSync('personal-coach.js','utf8'),ctx);
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
-  const anchor = 'renderToday();renderCalendar();renderGrowth();renderPlan();';
+  const anchor = '\nrenderToday();renderCalendar();renderGrowth();renderPlan();';
   assert.ok(js.includes(anchor), 'expected init anchor in index.html');
-  js = js.replace(anchor, 'window.__test={renderToday,renderWorkout,renderCalendar,renderGrowth,renderPlan,prescription,advice,backupData,session,recentMissed,isMissedDay,adherenceNote,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,e1rm,sparkSVG,today,plans,get sessions(){return sessions},get swaps(){return swaps},getChecklist,setChecklist,renderChecklist,liftTrend,goalCheck,completeAll,praise,toast,babyRank,rankCard,stickerChart,renderStickers,dailyNote,renderDailyNote,getBottles,setBottles,renderBottles,getBedtime,setBedtime,renderBedtime,tuckIn,stuffieStage,stuffieName,renderStuffie,gradeLetter,weekDates,reportCard};' + anchor);
+  js = js.replace(anchor, '\nwindow.__test={renderToday,renderWorkout,renderCalendar,renderGrowth,renderPlan,prescription,advice,backupData,session,recentMissed,isMissedDay,adherenceNote,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,e1rm,sparkSVG,today,plans,get sessions(){return sessions},get swaps(){return swaps},getChecklist,setChecklist,renderChecklist,liftTrend,goalCheck,completeAll,praise,toast,babyRank,rankCard,stickerChart,renderStickers,dailyNote,renderDailyNote,getBottles,setBottles,renderBottles,getBedtime,setBedtime,renderBedtime,tuckIn,stuffieStage,stuffieName,renderStuffie,gradeLetter,weekDates,reportCard};' + anchor);
   vm.runInContext(js, ctx);
   return { ctx, el, storage, t: ctx.window.__test };
 }
@@ -571,3 +572,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,base:3,weekly:8,start:'2026-12-01'},pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});assert.match(r.el('dailyFocus').innerHTML,/Endurance/);assert.equal(r.t.runLog().filter(x=>x.extra).length,1);assert.match(r.el('combinedProgress').innerHTML,/2.0/);assert.match(r.el('todayCard').innerHTML,/Mobility/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-04'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.el('weekAdjustment').innerHTML,/Today adjusted/);}
+
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS[1];assert.equal(C.adjust(p,{mode:'balanced',minutes:60}),p);assert.equal(C.adjust(p,{mode:'busy',minutes:15}).ex.length,3);assert.ok(C.adjust(p,{mode:'recovery'}).ex.every(e=>e[1]===1));const r=run('2026-12-07',{pupfit_personal_coach_v1:{mode:'busy',minutes:15}});assert.match(r.el('personalBrief').innerHTML,/Busy week/);assert.equal(r.t.session().exercises.length,3);}
