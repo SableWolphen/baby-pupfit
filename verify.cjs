@@ -147,7 +147,7 @@ for (const date of week) {
   assert.equal(b.v, 1);
   assert.equal(b.app, 'baby-pupfit');
   assert.ok(b.exportedAt);
-  assert.deepEqual(Object.keys(b.data).sort(), ['pupfit_progress_v1', 'pupfit_run_2026', 'pupfit_workout_sessions_v2']);
+  assert.deepEqual(Object.keys(b.data).sort(), ['pupfit_personal_coach_v1', 'pupfit_progress_v1', 'pupfit_run_2026', 'pupfit_workout_sessions_v2']);
   // restore into a fresh browser: seed data survives intact (app may add today's session on load)
   const r2 = run('2026-09-28', b.data);
   assert.equal(JSON.parse(r2.storage.getItem('pupfit_workout_sessions_v2')).a, 1);
@@ -586,3 +586,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[1],{mode:'shape',minutes:60}),b=C.adjust(p[2],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[1].ex.reduce((s,e)=>s+e[1],0));assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
 
 {const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('polish.css?v=50'));assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
+
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[3],c),f=C.adjust(p[5],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),2);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
