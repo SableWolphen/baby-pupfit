@@ -1,54 +1,6 @@
 // Curvy Pup: machine-only, lower-body priority with direct arm and core training. Existing workout logs remain unchanged.
 window.PUPFIT_PLANS = {
   "1": {
-    "name": "🍑 Lower A • Glutes + Hamstrings",
-    "note": "Primary glute and thigh growth session. Hip thrust and leg press first. Controlled comfortable range, 2–3 reps in reserve and 2–3 minutes rest for compounds. Calves optional if fatigued.",
-    "ex": [
-      [
-        "Booty Builder Hip Thrust",
-        3,
-        8,
-        12,
-        "big"
-      ],
-      [
-        "EGYM Leg Press",
-        3,
-        10,
-        15,
-        "big"
-      ],
-      [
-        "EGYM Leg Curl",
-        3,
-        10,
-        15,
-        "small"
-      ],
-      [
-        "Booty Builder Hip Abduction",
-        2,
-        12,
-        20,
-        "small"
-      ],
-      [
-        "EGYM Leg Extension",
-        2,
-        10,
-        15,
-        "small"
-      ],
-      [
-        "Standing Calf Raise",
-        2,
-        12,
-        20,
-        "small"
-      ]
-    ]
-  },
-  "2": {
     "name": "💪 Upper A • Arms + Abs",
     "note": "Maintain balanced chest and back strength; moderate direct arm work and weighted abs. Keep two or three reps in reserve.",
     "ex": [
@@ -96,41 +48,55 @@ window.PUPFIT_PLANS = {
       ]
     ]
   },
-  "3": {
-    "name": "🌸 Lower B • Thighs + Outer Hips",
-    "note": "Optional technique and outer-hip session: one set per exercise, three or more reps in reserve. Skip unless recovered and Friday performance is stable. Never make up missed sets.",
+  "2": {
+    "name": "🍑 Lower A • Glutes + Hamstrings",
+    "note": "Tuesday primary lower-body session, after Sunday recovery. Primary glute and thigh growth session. Hip thrust and leg press first. Controlled comfortable range, 2–3 reps in reserve and 2–3 minutes rest for compounds. Calves optional if fatigued.",
     "ex": [
       [
+        "Booty Builder Hip Thrust",
+        3,
+        8,
+        12,
+        "big"
+      ],
+      [
         "EGYM Leg Press",
-        1,
+        3,
         10,
         15,
         "big"
       ],
       [
-        "EGYM Leg Extension",
-        1,
-        10,
-        15,
-        "small"
-      ],
-      [
         "EGYM Leg Curl",
-        1,
+        3,
         10,
         15,
         "small"
       ],
       [
         "Booty Builder Hip Abduction",
-        1,
+        2,
+        12,
+        20,
+        "small"
+      ],
+      [
+        "EGYM Leg Extension",
+        2,
+        10,
         15,
+        "small"
+      ],
+      [
+        "Standing Calf Raise",
+        2,
+        12,
         20,
         "small"
       ]
     ]
   },
-  "4": {
+  "3": {
     "name": "💪 Upper B • Arms + Core",
     "note": "Balanced upper-body maintenance and core. Use rear-delt mode, not chest-fly mode. Moderate arm volume leaves recovery for Friday.",
     "ex": [
@@ -185,13 +151,13 @@ window.PUPFIT_PLANS = {
       ]
     ]
   },
-  "5": {
+  "4": {
     "name": "🍑 Lower C • Glute Shape + Abs",
-    "note": "Primary lower-body hypertrophy session. Controlled hip thrusts, leg presses and leg curls; finish with abduction, kickbacks and abs. No forced reps. Skip kickbacks if fatigued.",
+    "note": "Thursday moderate lower-body session. Leave 3 reps in reserve; reduce or skip if soreness could compromise Sunday. Primary lower-body hypertrophy session. Controlled hip thrusts, leg presses and leg curls; finish with abduction, kickbacks and abs. No forced reps. Skip kickbacks if fatigued.",
     "ex": [
       [
         "Booty Builder Hip Thrust",
-        3,
+        2,
         10,
         15,
         "big"
@@ -234,6 +200,33 @@ window.PUPFIT_PLANS = {
       [
         "Ab Crunch Machine",
         2,
+        10,
+        15,
+        "small"
+      ]
+    ]
+  },
+  "5": {
+    "name": "🌿 Upper C • Light + Mobility",
+    "note": "Optional light upper-body and gentle mobility. Leave at least 3–4 reps in reserve. No lower-body lifting before Sunday.",
+    "ex": [
+      [
+        "EGYM Row",
+        1,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Chest Press",
+        1,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "Ab Crunch Machine",
+        1,
         10,
         15,
         "small"
