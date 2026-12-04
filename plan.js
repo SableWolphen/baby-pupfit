@@ -232,7 +232,34 @@ window.PUPFIT_PLANS = {
         "small"
       ]
     ]
-  }
+  },
+  "6": {
+  "name": "🌿 Upper D • Active Recovery + Core",
+  "note": "Saturday gym day: 20–30 minutes total, light technique and mobility. Leave at least 4 clean reps in reserve. No heavy leg work, hard cardio, or catch-up sets before Sunday. If tired, choose gentle mobility or full rest.",
+  "ex": [
+    [
+      "EGYM Row",
+      1,
+      10,
+      15,
+      "big"
+    ],
+    [
+      "Ab Crunch Machine",
+      1,
+      10,
+      15,
+      "small"
+    ],
+    [
+      "Pec Fly / Rear-Delt Machine",
+      1,
+      12,
+      15,
+      "small"
+    ]
+  ]
+}
 };
 
 window.PUPFIT_SWAPS = {
