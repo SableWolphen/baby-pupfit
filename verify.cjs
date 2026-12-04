@@ -228,7 +228,7 @@ for (const date of week) {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('rel="manifest"'), 'manifest linked');
   assert.ok(fs.existsSync('polish.css'),'shared app stylesheet exists');
-  assert.ok(html.includes('href="polish.css"'),'shared stylesheet linked');
+  assert.ok(/href="polish\.css(?:\?v=\d+)?"/.test(html),'shared stylesheet linked');
   assert.ok(html.includes('class="brand-line"'),'refreshed header present');
   assert.ok(html.includes('class="progressRail"'),'home workout progress present');
   assert.ok(html.includes('class="card planDay"'),'collapsible plan present');
@@ -588,3 +588,5 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('polish.css?v=50'));assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[3],c),f=C.adjust(p[5],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),2);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
+
+{const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide');const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name);assert.match(x,/How to do this exercise/);assert.doesNotMatch(x,/TARGET · Machine technique/);assert.match(x,/Set up:/);assert.match(x,/Avoid:/);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}

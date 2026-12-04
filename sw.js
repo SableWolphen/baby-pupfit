@@ -1,4 +1,4 @@
-const C = 'pupfit-v52';
+const C = 'pupfit-v53';
 const A = ['./', './index.html', './machine-plan.html', './meals.html', './progress.html', './physique-goal.html', './recomposition.html',
   './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './week-coach.js', './personal-coach.js', './appearance.html', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './polish.css?v=50', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
