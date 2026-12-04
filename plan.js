@@ -310,3 +310,6 @@ window.PUPFIT_SWAPS = {
     "Standing Glute Kickback Machine"
   ]
 };
+
+// Beginner options replace, never add to, existing exercise slots.
+for(const [base,names] of Object.entries({"EGYM Leg Press":["Goblet Squat","Supported Step-Up"],"EGYM Leg Curl":["Dumbbell Romanian Deadlift"],"Booty Builder Hip Thrust":["Floor Glute Bridge"],"Booty Builder Hip Abduction":["Side-Lying Leg Raise"],"Ab Crunch Machine":["Dead Bug"]})){window.PUPFIT_SWAPS[base]=[...(window.PUPFIT_SWAPS[base]||[]),...names];}
