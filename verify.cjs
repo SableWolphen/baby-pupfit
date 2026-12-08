@@ -15,7 +15,7 @@ function mkEl(id) {
     disabled: false, files: [],
     classList: { add() {}, remove() {}, toggle() {} },
     querySelectorAll: () => [], closest: () => null,
-    addEventListener() {}, appendChild() {}, remove() {}, click() {},
+    addEventListener() {}, children: [], appendChild(node) { this.children.push(node); return node; }, append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; }, before(...nodes) { this.beforeNodes = nodes; }, remove() {}, click() {},
     scrollIntoView() {}, setAttribute() {},
   };
 }
