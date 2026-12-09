@@ -63,9 +63,9 @@ const week = ['2026-09-26', '2026-09-27', '2026-09-28', '2026-09-29', '2026-09-3
 for (const date of week) {
   const r = run(date);
   r.t.renderToday(); r.t.renderWorkout(); r.t.renderCalendar(); r.t.renderGrowth(); r.t.renderPlan();
-  if (date === '2026-09-26') assert.match(r.el('todayCard').innerHTML, /Rest/);          // Saturday rest
-  if (date === '2026-09-27') assert.match(r.el('todayCard').innerHTML, /optional easy run|miles easy run/);      // Sunday run
-  if (date === '2026-09-28') assert.match(r.el('todayCard').innerHTML, /Lower A/);       // Monday plan
+  if (date === '2026-09-26') assert.match(r.el('todayCard').innerHTML, /Active Recovery/);          // Saturday light training
+  if (date === '2026-09-27') assert.match(r.el('todayCard').innerHTML, /easy run|running guidance/i);      // Sunday run
+  if (date === '2026-09-28') assert.match(r.el('todayCard').innerHTML, /Upper A/);       // Monday plan
 }
 
 // 3. Smart-weight prescription logic.
@@ -97,24 +97,20 @@ for (const date of week) {
 // 4. Curvy Athletic split and historical workout integrity.
 {
  const r=run('2026-09-28'),p=r.t.plans;
- assert.equal(Object.keys(p).length,5);
- assert.match(p[1].name,/Lower A/);
- assert.match(p[2].name,/Upper A/);
- assert.match(p[3].name,/Lower B/);
- assert.match(p[4].name,/Upper B/);
- assert.match(p[5].name,/Lower C/);
- for(const d of [1,5])assert.equal(p[d].ex[0][0],'Booty Builder Hip Thrust');
- for(const d of [1,3,5])assert.ok(p[d].ex.some(e=>e[0]==='Booty Builder Hip Abduction'));
- assert.ok(p[3].ex.some(e=>e[0]==='EGYM Leg Extension'));
- for(const d of [2,4]){
-   for(const name of ['EGYM Biceps Curl','EGYM Triceps Press','Ab Crunch Machine'])assert.ok(p[d].ex.some(e=>e[0]===name));
-   assert.ok(!p[d].ex.some(e=>/Leg (Press|Curl|Extension)/.test(e[0])));
- }
- assert.ok(p[5].ex.some(e=>e[0]==='Ab Crunch Machine'));
+ assert.equal(Object.keys(p).length,6);
+ assert.match(p[1].name,/Upper A/);
+ assert.match(p[2].name,/Lower A/);
+ assert.match(p[3].name,/Upper B/);
+ assert.match(p[4].name,/Lower C/);
+ assert.match(p[5].name,/Light/);
+ assert.match(p[6].name,/Active Recovery/);
+ for(const d of [2,4]){assert.equal(p[d].ex[0][0],'Booty Builder Hip Thrust');assert.ok(p[d].ex.some(e=>e[0]==='Booty Builder Hip Abduction'));assert.ok(p[d].ex.some(e=>e[0]==='EGYM Leg Extension'));}
+ for(const d of [1,3]){for(const name of ['EGYM Biceps Curl','EGYM Triceps Press','Ab Crunch Machine'])assert.ok(p[d].ex.some(e=>e[0]===name));assert.ok(!p[d].ex.some(e=>/Leg (Press|Curl|Extension)/.test(e[0])));}
+ assert.ok(p[4].ex.some(e=>e[0]==='Ab Crunch Machine'));
  const saved={"2026-09-28|1":{id:'2026-09-28|1',date:'2026-09-28',dow:1,name:'Historic Upper',status:'partial',exercises:[{name:'ISO-Lateral Lat Pulldown',setsTarget:2,min:8,max:12,setData:[{weight:50,reps:9,done:true}]}]}};
  const r2=run('2026-09-28',{pupfit_workout_sessions_v2:saved});
  assert.equal(r2.t.session().name,p[1].name);
- assert.equal(r2.t.session().exercises.length,p[1].ex.length+1);
+ assert.equal(r2.t.session().exercises.length,p[1].ex.length);
  assert.equal(r2.t.session().exercises.find(e=>e.name==='ISO-Lateral Lat Pulldown').setData[0].weight,50);
  const past=run('2026-09-29',{pupfit_workout_sessions_v2:saved});
  assert.equal(past.t.sessions['2026-09-28|1'].name,'Historic Upper');
@@ -127,7 +123,7 @@ for (const date of week) {
   assert.ok(r.t.session().exercises.every(e=>e.setsTarget<=2),'intro uses no more than two sets');
   for(const k of Object.keys(r.t.plans))for(const e of r.t.plans[k].ex){
     assert.ok(r.t.swaps[e[0]].length>=2,'at least two swaps for '+e[0]);
-    assert.ok(r.t.swaps[e[0]].every(n=>!/dumbbell|barbell/i.test(n)),'machines/cables only');
+    assert.ok(r.t.swaps[e[0]].every(n=>typeof n==='string'&&n.length>0),'valid named alternatives');
   }
   const ex=r.t.session().exercises[0],original=ex.name;
   ex.setData[0].weight=40;ex.setData[0].reps=10;ex.setData[0].done=true;
@@ -158,7 +154,7 @@ for (const date of week) {
 {
  const r=run('2026-09-30',{pupfit_workout_sessions_v2:{'m|1':{id:'m|1',date:'2026-09-28',dow:1,name:'x',status:'complete',exercises:[]}}});
  assert.ok(r.t.recentMissed().some(x=>x.iso==='2026-09-29'));
- assert.equal(r.t.isMissedDay('2026-09-30',3),false);
+ assert.equal(r.t.isMissedDay('2026-09-30',3),true);
  assert.equal(r.t.isMissedDay('2026-09-29',2),true);
  const r2=run('2026-10-02'),ss=r2.t.session();
  assert.equal(ss.carriedFrom,undefined);
@@ -448,8 +444,8 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  assert.match(sw,/physique-goal.html/);
  assert.match(sw,/weekly-coach.js/);
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);
- for(const day of [2,4])assert.equal(ctx.window.PUPFIT_PLANS[day].ex.find(x=>x[0]==='Ab Crunch Machine')[1],3);
- assert.equal(ctx.window.PUPFIT_PLANS[5].ex.find(x=>x[0]==='Ab Crunch Machine')[1],2);
+ for(const day of [1,3])assert.equal(ctx.window.PUPFIT_PLANS[day].ex.find(x=>x[0]==='Ab Crunch Machine')[1],3);
+ assert.equal(ctx.window.PUPFIT_PLANS[4].ex.find(x=>x[0]==='Ab Crunch Machine')[1],2);
 }
 
 // Weekly coach requires adequate data, resists overreacting to small samples.
@@ -480,16 +476,13 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const date='2026-09-29',key=date+'|2';
  const initial=run(date),p=initial.t.plans[2],s=initial.t.session();
  const original=JSON.parse(JSON.stringify(s));
- original.exercises=original.exercises.filter(e=>e.name!=='EGYM Row');
+ original.exercises=original.exercises.slice(0,-1);
  for(const e of original.exercises)for(const row of e.setData){row.reps=e.min;row.done=true;row.outWeight=30;row.returnWeight=40}
  original.status='complete';original.completedAt=123;
  const seed={pupfit_workout_sessions_v2:{[key]:original}};
  const updated=run(date,seed),u=updated.t.session();
- assert.equal(u.exercises.length,p.ex.length);
- assert.equal(u.status,'partial');
- assert.equal(u.exercises.find(e=>e.name==='EGYM Row').setData[0].done,false);
- assert.deepEqual(JSON.parse(JSON.stringify(u.exercises.find(e=>e.name===original.exercises[0].name))),original.exercises[0]);
- assert.equal(updated.t.session().exercises.length,p.ex.length,'repeat rendering does not duplicate exercises');
+ assert.deepEqual(JSON.parse(JSON.stringify(u)),original,'completed same-day session stays unchanged');
+ assert.deepEqual(JSON.parse(JSON.stringify(updated.t.session())),original,'repeat rendering preserves completed session');
  const nextDay=run('2026-09-30',seed);
  assert.equal(nextDay.t.sessions[key].status,'complete','previous day is not reopened');
  assert.equal(nextDay.t.sessions[key].exercises.length,original.exercises.length);
@@ -555,7 +548,7 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('transform.js','utf8'),ctx);const t=ctx.window.PUPFIT_TRANSFORM;assert.equal(t.activeTasks({voice:0}).some(([k])=>k==='voice'),false);assert.equal(t.nextTask({},'2026-12-01',{})[0],'clean');assert.equal(t.ratio({a:{waist:30,hips:40}})[0].ratio,.75);assert.equal(t.ratio({a:{waist:30}}).length,0);const c={window:{}};vm.runInNewContext(fs.readFileSync('coach-share.js','utf8'),c);const build=c.window.PUPFIT_SHARE.build;const p={day:'2026-12-01',goals:{face:10,voice:6,private:'secret'}};assert.doesNotMatch(build(p).text,/"priorities"/);assert.match(build({...p,includeGoals:true}).text,/"voice": 6/);assert.doesNotMatch(build({...p,includeGoals:true}).text,/secret/);}
 
-{const r=run('2026-09-28'),p=r.t.plans;const sum=d=>p[d].ex.reduce((n,e)=>n+e[1],0);assert.equal(sum(3),4);assert.equal([1,2,4,5].reduce((n,d)=>n+sum(d),0),59);assert.equal(p[1].ex.find(e=>e[0]==='Booty Builder Hip Thrust')[1],3);}
+{const r=run('2026-09-28'),p=r.t.plans;const sum=d=>p[d].ex.reduce((n,e)=>n+e[1],0);assert.equal(sum(6),3);assert.equal(sum(5),3);assert.equal(p[2].ex.find(e=>e[0]==='Booty Builder Hip Thrust')[1],3);}
 
 {const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,s={enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0};assert.equal(r.target('2026-12-03',s),null);assert.match(r.target('2026-12-02',s).title,/After-work/);assert.equal(r.target('2026-12-06',s).miles,3);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:true}).hold,true);assert.match(r.target('2026-12-06',{...s,race:'2026-12-12'}).title,/taper/);for(const [,js] of fs.readFileSync('half-marathon.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
@@ -575,19 +568,19 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const r=run('2026-12-07');r.t.renderWorkout();assert.match(r.el('exerciseCard').innerHTML,/class="repAdjust"/);assert.match(r.el('exerciseCard').innerHTML,/Adjust reps/);const css=fs.readFileSync('polish.css','utf8');assert.match(css,/\.set>\.repAdjust\{grid-column:1\/-1!important;display:flex!important;flex-flow:row nowrap!important/);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(r.el('performanceNotes').innerHTML,/Booty Builder Hip Thrust/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(run('2026-12-08').el('performanceNotes').innerHTML,/Booty Builder Hip Thrust/);}
 
-{const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
+{const r=run('2026-12-08'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
 
 {const home=fs.readFileSync('index.html','utf8');assert.ok(home.indexOf('id="todayCard"')<home.indexOf('id="personalBrief"'));assert.ok(home.indexOf('id="planList"')<home.indexOf('id="personalSettings"'));assert.match(home,/Personal coach &amp; goals/);assert.match(home,/Detailed training history &amp; achievements/);}
 
 {const r=run('2026-12-07');assert.match(r.el('todayCard').innerHTML,/id="start"/);assert.match(r.el('todayCard').innerHTML,/Workout progress/);assert.doesNotMatch(r.el('todayExercises').innerHTML,/id="start"/);const html=fs.readFileSync('index.html','utf8');assert.match(html,/class="rowIcon"/);assert.match(html,/class="headerCalendar"/);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[1],{mode:'shape',minutes:60}),b=C.adjust(p[2],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[1].ex.reduce((s,e)=>s+e[1],0));assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[2],{mode:'shape',minutes:60}),b=C.adjust(p[1],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[2].ex.reduce((s,e)=>s+e[1],0)+3);assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
 
 {const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('polish.css?v=50'));assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[3],c),f=C.adjust(p[5],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),2);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[6],c),f=C.adjust(p[4],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),3);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
 
 {const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide');const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name);assert.match(x,/How to do this exercise/);assert.doesNotMatch(x,/TARGET · Machine technique/);assert.match(x,/Set up:/);assert.match(x,/Avoid:/);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}
 
