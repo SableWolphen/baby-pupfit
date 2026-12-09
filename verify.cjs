@@ -150,11 +150,12 @@ for (const date of week) {
   assert.deepEqual(JSON.parse(r2.storage.getItem('pupfit_progress_v1')), { '2026-09-28': { sleep: 5 } });
 }
 
-// 6. Missed days remain visible, but Wednesday is optional and no sets are carried.
+// 6. Past core days remain visible; today and light Friday/Saturday are not missed days.
 {
  const r=run('2026-09-30',{pupfit_workout_sessions_v2:{'m|1':{id:'m|1',date:'2026-09-28',dow:1,name:'x',status:'complete',exercises:[]}}});
  assert.ok(r.t.recentMissed().some(x=>x.iso==='2026-09-29'));
- assert.equal(r.t.isMissedDay('2026-09-30',3),true);
+ assert.equal(r.t.isMissedDay('2026-09-30',3),false,'today is never a missed day');
+ const following=run('2026-10-01');assert.equal(following.t.isMissedDay('2026-09-30',3),true,'unlogged past Wednesday is a missed core day');
  assert.equal(r.t.isMissedDay('2026-09-29',2),true);
  const r2=run('2026-10-02'),ss=r2.t.session();
  assert.equal(ss.carriedFrom,undefined);
