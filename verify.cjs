@@ -1,11 +1,17 @@
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 
 // 1. Every inline script in every page must at least parse.
-const files = ['index.html', 'machine-plan.html', 'meals.html', 'progress.html', 'physique-goal.html'];
+// Covers every page and every script file, so a broken page can't ship unnoticed.
+const files = fs.readdirSync('.').filter(f => f.endsWith('.html')).sort();
 for (const f of files)
   for (const [, js] of fs.readFileSync(f, 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))
     new vm.Script(js, { filename: f });
-new vm.Script(fs.readFileSync('plan.js', 'utf8'));
+for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js')).sort())
+  new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f });
+// Every local script and stylesheet a page loads must exist.
+for (const f of files)
+  for (const [, ref] of fs.readFileSync(f, 'utf8').matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g))
+    assert.ok(fs.existsSync(ref), f + ' loads missing file ' + ref);
 console.log('All JavaScript parses.');
 
 // ---- DOM + storage mocks ----
@@ -300,18 +306,19 @@ for (const date of week) {
 // 12. Today progress header + per-machine checklist label.
 {
   const r = run('2026-09-28');
-  let html = r.el('todayExercises').innerHTML;
-  assert.match(html, /TODAY’S PROGRESS/);
-  assert.match(html, /machines done/);
+  // Progress now lives in the Today hero card (single-hero dashboard, Dec 2026).
+  let html = r.el('todayCard').innerHTML;
+  assert.match(html, /Workout progress/);
+  assert.match(html, /role="progressbar"/);
   r.t.renderChecklist();
   assert.match(r.el('checklist').innerHTML, /Train today \(\d+\//);
   // all machines done -> celebration state
   const s = r.t.session();
   s.exercises.forEach(e => { e.skipped = false; (e.setData || []).forEach(x => { x.done = true; if (!Number(x.reps)) x.reps = '8' }) });
   r.t.renderToday();
-  html = r.el('todayExercises').innerHTML;
-  assert.match(html, /🎉/);
-  assert.ok(html.includes(s.exercises.length + ' / ' + s.exercises.length + ' machines done'), 'N/N progress');
+  html = r.el('todayCard').innerHTML;
+  assert.match(html, /Review workout/);
+  assert.ok(html.includes(s.exercises.length + ' / ' + s.exercises.length), 'N/N progress');
 }
 
 // 13. Whole-workout check-off.
@@ -327,7 +334,7 @@ for (const date of week) {
   assert.equal(r.t.completeAll(s),true);
   assert.equal(s.status,'complete');
   r.t.renderToday();
-  assert.match(r.el('todayExercises').innerHTML,/🎉/);
+  assert.match(r.el('todayCard').innerHTML,/Review workout/);
   // checklist auto-checks from the completed session
   r.t.renderChecklist();
   assert.match(r.el('checklist').innerHTML, /DONE/);
@@ -553,15 +560,15 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,s={enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0};assert.equal(r.target('2026-12-03',s),null);assert.match(r.target('2026-12-02',s).title,/After-work/);assert.equal(r.target('2026-12-06',s).miles,3);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:true}).hold,true);assert.match(r.target('2026-12-06',{...s,race:'2026-12-12'}).title,/taper/);for(const [,js] of fs.readFileSync('half-marathon.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
-{const seed={pupfit_hybrid_v1:{enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0},'pupfit_run_2026-12-01':{miles:2,mins:25,done:true}};const r=run('2026-12-02',seed);assert.match(r.el('unifiedWeek').innerHTML,/HYBRID ATHLETE/);assert.match(r.el('todayCard').innerHTML,/Mobility/);assert.match(r.el('planList').innerHTML,/Saturday/);assert.match(r.el('planList').innerHTML,/Sunday/);assert.match(r.el('planList').innerHTML,/AFTER WORK/);assert.equal(r.t.getRun('2026-12-01').miles,2);assert.equal(r.t.session(),undefined);}
+{const seed={pupfit_hybrid_v1:{enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0},'pupfit_run_2026-12-01':{miles:2,mins:25,done:true}};const r=run('2026-12-02',seed);assert.match(r.el('unifiedWeek').innerHTML,/HYBRID ATHLETE/);assert.match(r.el('todayCard').innerHTML,/Upper B/);assert.match(r.el('planList').innerHTML,/Saturday/);assert.match(r.el('planList').innerHTML,/Sunday/);assert.match(r.el('planList').innerHTML,/AFTER WORK/);assert.equal(r.t.getRun('2026-12-01').miles,2);assert.match(r.t.session().name,/Upper B/);}
 
-{const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,p=ctx.window.PUPFIT_PLANS,s={enabled:true,base:6,weekly:15,start:'2026-12-01'};assert.equal(r.strength('2026-12-04',p,s).ex[0][1],2);assert.equal(r.strength('2026-12-07',p,s,6).ex[0][1],2);assert.equal(r.strength('2026-12-02',p,s),null);assert.equal(r.strength('2026-12-04',p,{...s,race:'2026-12-04'}),null);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:false},{level:'rest'}).hold,true);for(const path of ['reminders.html','coach.html','half-marathon.html'])for(const [,js] of fs.readFileSync(path,'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
+{const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,p=ctx.window.PUPFIT_PLANS,s={enabled:true,base:6,weekly:15,start:'2026-12-01'};assert.equal(r.strength('2026-12-04',p,s).ex[0][1],1);assert.match(r.strength('2026-12-04',p,s).note,/Recovery-adjusted/);assert.equal(r.strength('2026-12-07',p,s,6).ex[0][1],p[1].ex[0][1]-1);assert.equal(r.strength('2026-12-02',p,s),p[3]);assert.equal(r.strength('2026-12-04',p,{...s,race:'2026-12-04'}),null);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:false},{level:'rest'}).hold,true);for(const path of ['reminders.html','coach.html','half-marathon.html'])for(const [,js] of fs.readFileSync(path,'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('sprint.js','utf8'),ctx);const s=ctx.window.PUPFIT_SPRINT,d={start:'2026-12-01',checks:{}};assert.equal(s.status(d,'2026-12-01').day,1);assert.equal(s.status(d,'2026-12-29').finished,true);assert.equal(s.toggle(d,'2026-12-01','fuel').checks['2026-12-01'].fuel,true);assert.equal(s.toggle(d,'2026-12-29','fuel'),d);assert.equal(s.summary(d,'2026-12-05',{},[{date:'2026-12-02',done:true,miles:3}],{}).miles,3);assert.equal(s.review(d,'2026-12-05',{}),null);const r=run('2026-12-02',{pupfit_sprint_v1:d});assert.match(r.el('sprintHome').innerHTML,/DAY 2 OF 28/);for(const [,js] of fs.readFileSync('sprint.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
-{const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,base:3,weekly:8,start:'2026-12-01'},pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});assert.match(r.el('dailyFocus').innerHTML,/Endurance/);assert.equal(r.t.runLog().filter(x=>x.extra).length,1);assert.match(r.el('combinedProgress').innerHTML,/2.0/);assert.match(r.el('todayCard').innerHTML,/Mobility/);}
+{const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,base:3,weekly:8,start:'2026-12-01'},pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});assert.match(r.el('dailyFocus').innerHTML,/Endurance/);assert.equal(r.t.runLog().filter(x=>x.extra).length,1);assert.match(r.el('combinedProgress').innerHTML,/2.0/);assert.match(r.el('todayCard').innerHTML,/Upper B/);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-04'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.el('weekAdjustment').innerHTML,/Today adjusted/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-03'&&c.type==='lower'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.el('weekAdjustment').innerHTML,/Today adjusted/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS[1];assert.equal(C.adjust(p,{mode:'balanced',minutes:60}),p);assert.equal(C.adjust(p,{mode:'busy',minutes:15}).ex.length,3);assert.ok(C.adjust(p,{mode:'recovery'}).ex.every(e=>e[1]===1));const r=run('2026-12-07',{pupfit_personal_coach_v1:{mode:'busy',minutes:15}});assert.match(r.el('personalBrief').innerHTML,/Busy week/);assert.equal(r.t.session().exercises.length,3);}
 
@@ -583,8 +590,9 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[6],c),f=C.adjust(p[4],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),3);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
 
-{const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide');const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name);assert.match(x,/How to do this exercise/);assert.doesNotMatch(x,/TARGET · Machine technique/);assert.match(x,/Set up:/);assert.match(x,/Avoid:/);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}
+{const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);vm.runInNewContext(fs.readFileSync('beginner.js','utf8'),c);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide',{window:c.window});const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name),beginner=!!c.window.PUPFIT_BEGINNER.get(name);assert.match(x,beginner?/Beginner movement guide/:/How to do this exercise/,name);assert.doesNotMatch(x,/TARGET · Machine technique/,name);assert.match(x,beginner?/Setup:/:/Set up:/,name);assert.match(x,/Avoid:/,name);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}
 
 {const c={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),c);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const P=c.window.PUPFIT_PERSONAL,p=c.window.PUPFIT_PLANS,o={mode:'shape',minutes:60};assert.ok(P.adjust(p[2],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(P.adjust(p[4],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.equal(P.finisher(2,{level:'ready'},o).minutes,10);assert.equal(P.finisher(0,{level:'ready'},o),null);assert.equal(P.finisher(4,{level:'rest'},o),null);assert.equal(P.finisher(3,{level:'light'},o).minutes,0);}
 
 {const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),c);const p=c.window.PUPFIT_PLANS;assert.equal(Object.keys(p).length,6);assert.ok(p[6].ex.every(e=>e[1]===1));assert.ok(p[6].ex.every(e=>!/leg|hip thrust|kickback/i.test(e[0])));assert.equal(p[0],undefined);assert.equal(c.window.PUPFIT_PERSONAL.finisher(6,{level:'ready'},{mode:'shape',minutes:60}).minutes,5);assert.equal(c.window.PUPFIT_PERSONAL.finisher(6,{level:'rest'},{mode:'shape',minutes:60}),null);}
+console.log('All regression checks passed.');
