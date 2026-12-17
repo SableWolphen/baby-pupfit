@@ -59,6 +59,9 @@ def open_app(browser, url, errors, date, records=None, width=360, preferences=No
     page.clock.set_fixed_time(datetime.fromisoformat(date+'T12:00:00').replace(tzinfo=timezone.utc))
     page.goto(url + '/')
     assert page.locator('#todayCard').inner_text()
+    assert page.locator('nav button').all_text_contents() == ['Workout', 'Calendar']
+    assert page.locator('nav [aria-current="page"]').inner_text() == 'Workout'
+    assert not page.locator('a').count(), 'removed screens must not leak into navigation'
     return page
 
 
@@ -79,7 +82,7 @@ def history_roundtrip(browser, url, errors, directory):
     assert 'Booty Builder Hip Thrust' in page.locator('#todayCard').inner_text()
     assert 'EGYM Leg Press' in page.locator('#todayCard').inner_text()
     assert '79 lb' in page.locator('#todayCard').inner_text(), 'earned suggestion missing'
-    for tab in ('calendarSec', 'growth', 'plan', 'today'):
+    for tab in ('calendarSec', 'workout'):
         select(page, tab)
     select(page, 'calendarSec')
     page.locator('[data-date="2026-12-07"]').click()
@@ -88,10 +91,10 @@ def history_roundtrip(browser, url, errors, directory):
     assert page.evaluate('key => localStorage.getItem(key)', KEY) == before
     page.reload()
     assert storage(page) == records
-    select(page, 'plan')
-    page.locator('[data-plan-date="2026-12-07"] summary').click()
-    assert 'Cable Curl' in page.locator('[data-plan-date="2026-12-07"]').inner_text()
-    page.locator('#plan summary').filter(has_text='Data backup').click()
+    select(page, 'calendarSec')
+    page.locator('[data-date="2026-12-07"]').click()
+    assert 'Cable Curl' in page.locator('#dayDetail').inner_text()
+    page.locator('#backup summary').filter(has_text='Data backup').click()
     with page.expect_download() as info:
         page.locator('[data-action="export"]').click()
     path = directory / 'export.json'
@@ -107,8 +110,8 @@ def history_roundtrip(browser, url, errors, directory):
     page = open_app(browser, url, errors, '2026-12-08', second)
     dialogs = []
     page.on('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
-    select(page, 'plan')
-    page.locator('#plan summary').filter(has_text='Data backup').click()
+    select(page, 'calendarSec')
+    page.locator('#backup summary').filter(has_text='Data backup').click()
     with page.expect_navigation():
         page.locator('#importFile').set_input_files(path)
     expected = {**second, missing['id']: missing}
@@ -121,7 +124,7 @@ def history_roundtrip(browser, url, errors, directory):
     page.locator('[data-w="0"]').fill('70')
     page.locator('[data-r="0"]').fill('11')
     page.locator('[data-d="0"]').click()
-    select(page, 'today')
+    select(page, 'workout')
     assert 'Continue workout' in page.locator('#start').inner_text()
     page.reload()
     now = storage(page)
@@ -135,7 +138,7 @@ def week(browser, url, errors):
     for number in range(7, 14):
         day = f'2026-12-{number:02}'
         page = open_app(browser, url, errors, day, width=320)
-        select(page, 'today')
+        select(page, 'workout')
         hero = page.locator('#todayCard')
         text = hero.inner_text().lower()
         if number in (7, 9):
@@ -146,18 +149,19 @@ def week(browser, url, errors):
             assert 'optional' in text and 'rest today' in text
         else:
             assert 'conversational' in text and not page.locator('#start').count()
-        select(page, 'plan')
-        assert page.locator('[data-plan-date]').count() == 7
+        select(page, 'calendarSec')
+        assert page.locator('[data-date]').count() == 31
+        assert page.locator('#calendar [aria-current=date]').get_attribute('data-date') == day
         for optional in (11, 12):
-            assert 'optional' in page.locator(f'[data-plan-date="2026-12-{optional}"]').inner_text().lower()
-        assert page.locator('#planList [aria-current=date]').get_attribute('data-plan-date') == day
-        select(page, 'today')
+            if optional >= number:
+                page.locator(f'[data-date="2026-12-{optional}"]').click()
+                assert 'optional' in page.locator('#dayDetail').inner_text().lower()
+        select(page, 'workout')
         if number == 8:
-            page.locator('#todayExercises summary').filter(has_text='Change today').click()
-            page.locator('#editTraining').click()
+            page.locator('#adaptivePanel > summary').click()
             page.locator('#coachMinutes').select_option('15')
             page.locator('#coachModeSave').click()
-            assert page.locator('#today').is_visible()
+            assert page.locator('#workout').is_visible()
             assert '0 / 3' in hero.inner_text()
             assert storage(page) == {}
             page.reload()
@@ -185,14 +189,15 @@ def review_and_recovery(browser, url, errors):
     page.locator('#start').click()
     assert not page.locator('#exerciseCard input, #exerciseCard button').count()
     assert '55 lb' in page.locator('#exerciseCard').inner_text()
-    select(page, 'plan')
-    assert 'Biceps Curl Machine' in page.locator('#planList [aria-current=date]').first.inner_text()
+    select(page, 'calendarSec')
+    assert 'Biceps Curl Machine' in page.locator('#dayDetail').inner_text()
     page.reload()
     assert storage(page) == records
     page.context.close()
 
     page = open_app(browser, url, errors, day)
-    page.locator('#adaptivePanel summary').click()
+    page.locator('#adaptivePanel > summary').click()
+    page.locator('#adaptivePanel details summary').click()
     for field, value in [('adSleep', '8'), ('adFatigue', '2'), ('adSore', '1')]:
         page.locator('#'+field).fill(value)
     page.locator('#adPain').check()
@@ -201,6 +206,71 @@ def review_and_recovery(browser, url, errors):
     assert not page.locator('#start').count()
     select(page, 'workout')
     assert not page.locator('#exerciseCard input').count()
+    page.context.close()
+
+
+def keyboard_and_offline(browser, url, errors, server):
+    date = '2026-12-10'
+    records = {}
+    for day, reps in [('2026-11-24', 8), ('2026-12-01', 10)]:
+        w = workout(day, entry('Booty Builder Hip Thrust', 65, reps))
+        records[w['id']] = w
+    prefs = {'pupfit_run_2026-12-06': {'miles': 3, 'mins': 33, 'done': True},
+             'pupfit_runs_extra_v1': {'2026-12-06': [{'miles': 1, 'minutes': 12}]}}
+    page = open_app(browser, url, errors, date, records, width=320, preferences=prefs)
+    page.locator('#checkpoint summary').press('Enter')
+    history = page.locator('#liftHistory').inner_text()
+    assert '65 lb × 8 reps' in history and '65 lb × 10 reps' in history
+    assert '+2 reps at 65 lb' in history
+    assert 'Week 4' in page.locator('#phases').inner_text()
+    page.locator('#checkpoint summary').press('Enter')
+    page.locator('#start').press('Enter')
+    assert page.locator('#logger').is_visible()
+    assert page.locator('#wTitle').evaluate('el => el === document.activeElement')
+    page.locator('[data-w="0"]').fill('65')
+    page.locator('[data-r="0"]').fill('11')
+    page.locator('[data-d="0"]').press('Enter')
+    assert page.locator('[data-d="0"]').get_attribute('aria-pressed') == 'true'
+    page.locator('#restSkip').press('Enter')
+    page.locator('#next').press('Enter')
+    assert page.locator('#movement').inner_text() == 'EGYM Leg Press'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('[data-out="0"]').fill('110')
+    page.locator('[data-ret="0"]').fill('130')
+    page.locator('[data-r="0"]').fill('12')
+    page.locator('[data-d="0"]').press('Enter')
+    page.locator('#restSkip').press('Enter')
+    page.locator('#partial').press('Enter')
+    assert page.locator('#overview').is_visible()
+    saved = storage(page)
+    assert saved[date+'|4']['exercises'][1]['setData'][0]['returnWeight'] == '130'
+    assert all(saved[k] == v for k, v in records.items())
+    page.locator('nav [data-tab="calendarSec"]').press('Enter')
+    assert '65 lb' in page.locator('#dayDetail').inner_text()
+    assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
+    page.locator('[data-date="2026-12-07"]').press('ArrowLeft')
+    assert '3 mi' in page.locator('#dayDetail').inner_text()
+    assert '1 mi' in page.locator('#dayDetail').inner_text()
+    assert page.locator('[data-date="2026-12-06"]').evaluate('el => el === document.activeElement')
+    page.locator('[data-date="2026-12-01"]').press('ArrowLeft')
+    assert page.locator('#calTitle').inner_text() == 'November 2026'
+    page.locator('#calNext').press('Enter')
+    assert page.locator('#calTitle').inner_text() == 'December 2026'
+    assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
+    page.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    assert page.evaluate('caches.keys()') == ['pupfit-v59']
+    # Chromium can still send service-worker fetches despite browser offline emulation.
+    # This is deliberately the final test: take the origin completely offline.
+    server.shutdown()
+    server.server_close()
+    page.context.set_offline(True)
+    page.reload()
+    assert 'Continue workout' in page.locator('#start').inner_text()
+    assert page.locator('.nav').evaluate("el => getComputedStyle(el).position") == 'fixed'
+    select(page, 'calendarSec')
+    assert '110 out / 130 return' in page.locator('#dayDetail').inner_text()
+    assert storage(page) == saved
     page.context.close()
 
 
@@ -217,12 +287,13 @@ def main():
                     history_roundtrip(browser, url, errors, Path(temp))
                     week(browser, url, errors)
                     review_and_recovery(browser, url, errors)
+                    keyboard_and_offline(browser, url, errors, server)
                 finally:
                     browser.close()
         finally:
             server.shutdown()
     assert not errors, errors
-    print('PASS: seven days, mobile navigation, relaunch, saved sets, recovery, export and merge restore.')
+    print('PASS: seven days, mobile navigation, relaunch, saved sets, recovery, export, conflict-safe restore, keyboard and offline reload.')
 
 
 if __name__ == '__main__':

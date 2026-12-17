@@ -57,9 +57,10 @@ function run(date, seed = {}) {
   vm.runInContext(fs.readFileSync('week-coach.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('personal-coach.js','utf8'),ctx);
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
-  const anchor = '\nrenderToday();renderCalendar();renderGrowth();renderPlan();';
-  assert.ok(js.includes(anchor), 'expected init anchor in index.html');
-  js = js.replace(anchor, '\nwindow.__test={busyOptions,busySwap,addExtraSet,adjustLoggedReps,renderToday,renderWorkout,renderCalendar,renderGrowth,renderPlan,prescription,advice,backupData,importBackup,session,recentMissed,isMissedDay,adherenceNote,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,e1rm,sparkSVG,today,plans,get sessions(){return sessions},get swaps(){return swaps},getChecklist,setChecklist,renderChecklist,liftTrend,goalCheck,completeAll,praise,toast,babyRank,rankCard,stickerChart,renderStickers,dailyNote,renderDailyNote,getBottles,setBottles,renderBottles,getBedtime,setBedtime,renderBedtime,tuckIn,stuffieStage,stuffieName,renderStuffie,gradeLetter,weekDates,reportCard};' + anchor);
+
+  const anchor = "\nshow('workout',false);";
+  assert.ok(js.includes(anchor), 'expected workout init anchor in index.html');
+  js = js.replace(anchor, '\nwindow.__test={busyOptions,busySwap,addExtraSet,adjustLoggedReps,renderToday,renderWorkout,renderCalendar,showDay,checkIns,prescription,advice,backupData,importBackup,session,recentMissed,isMissedDay,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,today,plans,get sessions(){return sessions},get swaps(){return swaps},completeAll,toast};' + anchor);
   vm.runInContext(js, ctx);
   return { ctx, el, storage, t: ctx.window.__test };
 }
@@ -68,7 +69,7 @@ function run(date, seed = {}) {
 const week = ['2026-09-26', '2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02'];
 for (const date of week) {
   const r = run(date);
-  r.t.renderToday(); r.t.renderWorkout(); r.t.renderCalendar(); r.t.renderGrowth(); r.t.renderPlan();
+  r.t.renderToday(); r.t.renderWorkout(); r.t.renderCalendar();
   if (date === '2026-09-26') assert.match(r.el('todayCard').innerHTML, /Active Recovery/);          // Saturday light training
   if (date === '2026-09-27') assert.match(r.el('todayCard').innerHTML, /easy run|running guidance/i);      // Sunday run
   if (date === '2026-09-28') assert.match(r.el('todayCard').innerHTML, /Upper A/);       // Monday plan
@@ -171,15 +172,7 @@ for (const date of week) {
  assert.match(r3.el('calendar').innerHTML,/missed/);
 }
 
-// 7. Adherence learning + fastest-path coach card.
-{
-  const r = run('2026-10-05'); // Monday; last 4 Mondays all missed
-  assert.match(r.t.adherenceNote(), /Monday/);
-  r.t.renderGrowth();
-  assert.match(r.el('growthList').innerHTML, /Fastest path/);
-}
-
-// 8. Rest timer durations, swaps, PRs, run log, e1RM charts, PWA files.
+// 8. Rest timer durations, swaps, PRs, run log, PWA files.
 {
   const r = run('2026-09-28');
   assert.equal(r.t.restSeconds('big'), 150);
@@ -193,13 +186,6 @@ for (const date of week) {
   for(const alt of r.t.swaps[n0]){r.t.cycleSwap(e);assert.equal(e.name,alt);}
   r.t.cycleSwap(e);assert.equal(e.name,n0);
 
-  // e1RM + spark chart.
-  assert.equal(r.t.e1rm(100, 10), 133.3);
-  const svg = r.t.sparkSVG([{ bestW: 100, bestReps: 10 }, { bestW: 110, bestReps: 8 }]);
-  assert.match(svg, /<svg/);
-  assert.match(svg, /est\. 1RM/);
-  assert.equal(r.t.sparkSVG([{ bestW: 100, bestReps: 10 }]), '');
-
   // Run log: pace math, JSON + legacy 'done' values.
   const r2 = run('2026-09-28', {
     'pupfit_run_2026-09-27': JSON.stringify({ miles: 4, mins: 36, done: true }),
@@ -210,10 +196,13 @@ for (const date of week) {
   assert.equal(rl[0].date, '2026-09-27');
   assert.equal(rl[0].miles, 4);
   assert.equal(r2.t.getRun('2026-09-26').done, true);
-  r2.t.renderGrowth();
-  assert.match(r2.el('growthList').innerHTML, /Recent runs/);
-  assert.match(r2.el('growthList').innerHTML, /9:00 \/mi/);
 
+  r2.t.showDay('2026-09-27');
+  assert.match(r2.el('dayDetail').innerHTML, /Logged run: 4 mi/);
+  assert.match(r2.el('dayDetail').innerHTML, /9:00 \/mi/);
+  r2.t.showDay('2026-09-26');
+  assert.match(r2.el('dayDetail').innerHTML, /Logged run/);
+  assert.doesNotMatch(r2.el('dayDetail').innerHTML, /0 mi/);
   // PR detection: beats history, ignores EGYM (no weight) and first-timers.
   const r3 = run('2026-09-29', { pupfit_workout_sessions_v2: { 'h|1': { id: 'h|1', date: '2026-09-28', dow: 1, name: 'x', status: 'complete', exercises: [{ name: 'Lat Pulldown', skipped: false, setData: [{ weight: 50, reps: 12, done: true }] }, { name: 'EGYM Leg Press', skipped: false, setData: [{ weight: '', reps: 12, done: true }] }] } } });
   const prs = r3.t.detectPRs({ id: 'now', exercises: [
@@ -231,78 +220,34 @@ for (const date of week) {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('rel="manifest"'), 'manifest linked');
   assert.ok(fs.existsSync('polish.css'),'shared app stylesheet exists');
-  assert.ok(/href="polish\.css(?:\?v=\d+)?"/.test(html),'shared stylesheet linked');
+
+  assert.match(html,/href="workout\.css\?v=\d+"/);
+  assert.deepEqual([...html.matchAll(/data-tab="(.*?)"/g)].map(m=>m[1]),['workout','calendarSec']);
+  assert.doesNotMatch(html,/<a\b|id="(?:growth|plan|today|personalBrief|dailyCare|stuffie|sprintHome|hybridToday|pelvicPanel)"/);
+  assert.ok(html.includes('id="checkpoint"'));
+  assert.ok(html.includes('id="backup"'));
   assert.ok(html.includes('class="brand-line"'),'refreshed header present');
   assert.ok(html.includes('class="progressRail"'),'home workout progress present');
-  assert.ok(html.includes('class="card planDay"'),'collapsible plan present');
   for (const page of ['progress.html','meals.html','machine-plan.html'])
     assert.ok(fs.readFileSync(page,'utf8').includes('href="polish.css"'),page+' has shared styles');
   assert.ok(html.includes("serviceWorker.register('sw.js')"), 'SW registered');
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.ok(/pupfit-v\d+/.test(sw), 'SW cache is versioned');
   assert.ok(sw.includes("mode === 'navigate'"), 'SW uses network-first for navigations');
+
+  const cache=JSON.parse(sw.match(/const A = (\[[^;]+\])/)[1].replaceAll("'",'"'));
+  for(const [,ref] of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"#]+?)"/g)){
+    assert.ok(cache.includes('./'+ref),'missing offline dependency: '+ref);
+  }
+  for(const asset of cache)assert.ok(fs.existsSync(asset.split('?')[0]),'asset missing: '+asset);
 }
-
-// 10. Daily checklist: 3 items, manual toggles, workout auto-checks, feeds fastest-path card.
-{
-  const r = run('2026-09-28'); // Monday, session in_progress -> workout not auto-done
-  r.t.renderChecklist();
-  let html = r.el('checklist').innerHTML;
-  assert.match(html, /checklist/);
-  assert.equal((html.match(/data-check/g) || []).length, 3);
-  assert.ok(!r.t.getChecklist('2026-09-28').protein, 'protein starts unchecked');
-  r.t.setChecklist('2026-09-28', { protein: true });
-  assert.equal(r.t.getChecklist('2026-09-28').protein, true);
-  r.t.renderChecklist();
-  assert.match(r.el('checklist').innerHTML, /homeEx done/);
-
-  // Workout auto-checks from a completed session, but manual override wins.
-  const r2 = run('2026-09-28', { pupfit_workout_sessions_v2: { 'w|1': { id: 'w|1', date: '2026-09-28', dow: 1, name: 'x', status: 'complete', exercises: [] } } });
-  r2.t.renderChecklist();
-  assert.match(r2.el('checklist').innerHTML, /Train today/);
-  r2.t.setChecklist('2026-09-28', { workout: false });
-  r2.t.renderChecklist();
-  html = r2.el('checklist').innerHTML;
-  assert.equal((html.match(/homeEx done/g) || []).length, 0); // manual override wins over auto-check
-
-  // Protein check feeds the fastest-path card.
-  r2.t.setChecklist('2026-09-28', { protein: true });
-  r2.t.renderGrowth();
-  assert.match(r2.el('growthList').innerHTML, /✅ done/);
-}
-
-// 11. Clean home overview + goal check engine.
 {
   // Detailed weight and rep inputs belong on Workout, not the home screen.
   const r = run('2026-09-28');
   assert.doesNotMatch(r.el('todayExercises').innerHTML, /data-qw/);
   assert.doesNotMatch(r.el('todayExercises').innerHTML, /data-qr/);
   assert.match(r.el('todayExercises').innerHTML, /data-homecheck/);
-  assert.match(r.el('todayExercises').innerHTML, /class="card foldCard(?: homeRow)?"/);
-
-  // climbing weights -> up trend + On track verdict (4 sessions this week)
-  const sess = {};
-  const mk = (id, date, w) => sess[id] = { id, date, dow: 1, name: 'Upper A', status: 'complete', exercises: [{ name: 'ISO-Lateral Lat Pulldown', skipped: false, setData: [{ weight: w, reps: 10, done: true }, { weight: w, reps: 8, done: true }] }] };
-  mk('a', '2026-09-22', 40); mk('b', '2026-09-23', 42); mk('c', '2026-09-24', 44); mk('d', '2026-09-25', 46);
-  const r2 = run('2026-09-28', { pupfit_workout_sessions_v2: sess });
-  const t = r2.t.liftTrend('ISO-Lateral Lat Pulldown');
-  assert.ok(t && t.dir === 'up', 'trend up, got ' + JSON.stringify(t));
-  assert.match(r2.t.goalCheck(), /On track/);
-  assert.match(r2.t.goalCheck(), /4\/4 sessions/);
-
-  // sliding weights -> down trend
-  const sess2 = {};
-  const mk2 = (id, date, w) => sess2[id] = { id, date, dow: 1, name: 'Upper A', status: 'complete', exercises: [{ name: 'ISO-Lateral Lat Pulldown', skipped: false, setData: [{ weight: w, reps: 10, done: true }] }] };
-  mk2('a', '2026-09-14', 46); mk2('b', '2026-09-15', 40);
-  const r3 = run('2026-09-28', { pupfit_workout_sessions_v2: sess2 });
-  assert.equal(r3.t.liftTrend('ISO-Lateral Lat Pulldown').dir, 'down');
-  assert.match(r3.t.goalCheck(), /Off track/); // history exists, but <2 sessions this week
-
-  // no history -> onboarding card, not a verdict
-  const r4 = run('2026-09-28');
-  assert.match(r4.t.goalCheck(), /grade your trajectory/);
 }
-
 // 12. Today progress header + per-machine checklist label.
 {
   const r = run('2026-09-28');
@@ -310,8 +255,6 @@ for (const date of week) {
   let html = r.el('todayCard').innerHTML;
   assert.match(html, /Workout progress/);
   assert.match(html, /role="progressbar"/);
-  r.t.renderChecklist();
-  assert.match(r.el('checklist').innerHTML, /Train today \(\d+\//);
   // all machines done -> celebration state
   const s = r.t.session();
   s.exercises.forEach(e => { e.skipped = false; (e.setData || []).forEach(x => { x.done = true; if (!Number(x.reps)) x.reps = '8' }) });
@@ -335,125 +278,11 @@ for (const date of week) {
   assert.equal(s.status,'complete');
   r.t.renderToday();
   assert.match(r.el('todayCard').innerHTML,/Review workout/);
-  // checklist auto-checks from the completed session
-  r.t.renderChecklist();
-  assert.match(r.el('checklist').innerHTML, /DONE/);
 }
-
-// 14. Stickers, praise, ranks.
-{
-  const r = run('2026-09-28');
-  for (const k of ['finish','partial','pr','bogus']) assert.ok(r.t.praise(k).length > 10, 'praise '+k);
-  assert.equal(r.t.babyRank().cur[1], '🍼 Tiny Newborn');
-  assert.match(r.t.rankCard(), /Tiny Newborn/);
-  r.t.toast('hello baby'); // must not throw in mock
-  // 6 finished workouts -> Wobbly Baby, rank pill in hero
-  const sess = {};
-  for (let i = 0; i < 6; i++) sess['s' + i] = { id: 's' + i, date: '2026-09-' + (20 + i), dow: 1, name: 'x', status: 'complete', exercises: [] };
-  const r2 = run('2026-09-28', { pupfit_workout_sessions_v2: sess });
-  const rk = r2.t.babyRank();
-  assert.equal(rk.n, 6);
-  assert.equal(rk.cur[1], '🐣 Wobbly Baby');
-  assert.equal(rk.next[1], '🧸 Bouncy Baby');
-  assert.match(r2.t.rankCard(), /6 more to reach/);
-  assert.match(r2.el('todayCard').innerHTML, /Wobbly Baby/);
-  // full training week of stickers -> STAR BABY
-  const wk = {};
-  ['2026-09-28','2026-09-29','2026-09-30','2026-10-01','2026-10-02','2026-10-04']
-    .forEach((d, i) => wk['k' + i] = { id: 'k' + i, date: d, dow: 1, name: 'x', status: 'complete', exercises: [] });
-  const r3 = run('2026-10-04', { pupfit_workout_sessions_v2: wk });
-  assert.match(r3.t.stickerChart(), /STAR BABY/);
-  // partial week -> countdown
-  const r4 = run('2026-10-04', { pupfit_workout_sessions_v2: { k0: { id: 'k0', date: '2026-09-28', dow: 1, name: 'x', status: 'complete', exercises: [] } } });
-  assert.match(r4.t.stickerChart(), /4 more stickers/);
-  r4.t.renderStickers();
-  assert.match(r4.el('stickers').innerHTML, /Sticker chart/);
-  assert.match(r4.el('todayCard').innerHTML, /Tiny Newborn/);
-}
-
-// 15. Bottles, bedtime, stuffie, daily note.
-{
-  const r = run('2026-09-28');
-  // daily note: stable per date, renders
-  assert.ok(r.t.dailyNote().length > 20);
-  assert.equal(r.t.dailyNote(), r.t.dailyNote());
-  r.t.renderDailyNote();
-  assert.match(r.el('dailyNote').innerHTML, /MOMMY/);
-  // bottles: count, cap, render
-  assert.equal(r.t.getBottles(), 0);
-  r.t.setBottles('2026-09-28', 3);
-  assert.equal(r.t.getBottles(), 3);
-  r.t.setBottles('2026-09-28', 99);
-  assert.equal(r.t.getBottles(), 12);
-  r.t.setBottles('2026-09-28', 6);
-  r.t.renderBottles();
-  assert.match(r.el('bottles').innerHTML, /6\/6/);
-  assert.match(r.el('bottles').innerHTML, /hydrated baby/);
-  // bedtime: steps then tuck-in button
-  assert.equal(Object.keys(r.t.getBedtime()).length, 0);
-  r.t.setBedtime('2026-09-28', { jammies: 1 });
-  r.t.renderBedtime();
-  assert.match(r.el('bedtime').innerHTML, /1\/4/);
-  r.t.setBedtime('2026-09-28', { jammies: 1, teeth: 1, story: 1, lights: 1 });
-  r.t.renderBedtime();
-  assert.match(r.el('bedtime').innerHTML, /tuckIn/);
-  r.t.tuckIn(); // must not throw in mock
-  // stuffie: default name/stage, glow-up with workouts
-  assert.equal(r.t.stuffieName(), 'Cuddles');
-  assert.equal(r.t.stuffieStage().cur[1], '🧸');
-  r.t.renderStuffie();
-  assert.match(r.el('stuffie').innerHTML, /Cuddles/);
-  const sess = {};
-  for (let i = 0; i < 6; i++) sess['s' + i] = { id: 's' + i, date: '2026-09-' + (20 + i), dow: 1, name: 'x', status: 'complete', exercises: [] };
-  const r2 = run('2026-09-28', { pupfit_workout_sessions_v2: sess });
-  assert.equal(r2.t.stuffieStage().cur[1], '🧸💕');
-  assert.match(r2.t.stuffieStage().cur[1] && 'x', /x/);
-}
-
-// 16. Report card.
-{
-  const r = run('2026-09-28');
-  const gl = r.t.gradeLetter;
-  assert.equal(gl(1), 'A'); assert.equal(gl(.9), 'A'); assert.equal(gl(.899), 'B');
-  assert.equal(gl(.8), 'B'); assert.equal(gl(.799), 'C'); assert.equal(gl(.7), 'C');
-  assert.equal(gl(.699), 'D'); assert.equal(gl(.6), 'D'); assert.equal(gl(.599), 'F');
-  assert.equal(gl(0), 'F');
-  assert.equal(r.t.weekDates().join(','), '2026-09-28,2026-09-29,2026-09-30,2026-10-01,2026-10-02,2026-10-03,2026-10-04');
-  // perfect week -> straight A's
-  const sess = {}, chk = {}, bot = {};
-  ['2026-09-28','2026-09-29','2026-09-30','2026-10-01','2026-10-02'].forEach((d, i) => sess['k' + i] = { id: 'k' + i, date: d, dow: 1, name: 'x', status: 'complete', exercises: [] });
-  ['2026-09-28','2026-09-29','2026-09-30','2026-10-01','2026-10-02','2026-10-03','2026-10-04'].forEach(d => { chk[d] = { protein: 1, sleep: 1 }; bot[d] = 6; });
-  const r2 = run('2026-10-04', {
-    pupfit_workout_sessions_v2: sess,
-    pupfit_checklist_v1: chk,
-    pupfit_bottles_v1: bot,
-    'pupfit_run_2026-10-04': { miles: 3, mins: 25, done: true, at: 1 },
-  });
-  // Friday is optional; a full Mon–Thu week still gets credit for all four main lifts.
-  const coreOnly=Object.fromEntries(Object.entries(sess).filter(([,s])=>s.date<'2026-10-02'));
-  assert.match(run('2026-10-04',{pupfit_workout_sessions_v2:coreOnly}).t.reportCard(),/4\/5/);
-  const html = r2.t.reportCard();
-  assert.match(html, /5\/5/);
-  assert.match(html, /7\/7/);
-  assert.match(html, /Overall: A/);
-  assert.match(html, /gold star/);
-  // rough week -> F verdict
-  const r3 = run('2026-10-04', { pupfit_workout_sessions_v2: { k0: { id: 'k0', date: '2026-09-28', dow: 1, name: 'x', status: 'complete', exercises: [] } } });
-  const h3 = r3.t.reportCard();
-  assert.match(h3, /1\/5/);
-  assert.match(h3, /Overall: F/);
-  assert.match(h3, /Rough week/);
-}
-
-console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescription Increase/Reduce/Repeat/EGYM/calibration; plan shape; backup round-trip; missed detection without carry-forward; adherence note; fastest-path card; rest timer; swaps; PR detect; run log + pace; e1RM charts; PWA files.');
-
 // Physique dashboard and updated training split
 {
  const home=fs.readFileSync('index.html','utf8'),goal=fs.readFileSync('physique-goal.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
- assert.match(home,/href="physique-goal.html"/);
  assert.match(goal,/pupfit_physique_checkins_v1/);
- assert.match(sw,/physique-goal.html/);
- assert.match(sw,/weekly-coach.js/);
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);
  for(const day of [1,3])assert.equal(ctx.window.PUPFIT_PLANS[day].ex.find(x=>x[0]==='Ab Crunch Machine')[1],3);
  assert.equal(ctx.window.PUPFIT_PLANS[4].ex.find(x=>x[0]==='Ab Crunch Machine')[1],2);
@@ -502,8 +331,9 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 // Simple-first home and direct exercise picker remain available.
 {
  const html=fs.readFileSync('index.html','utf8');
- const home=html.slice(html.indexOf('<section id="today"'),html.indexOf('<section id="workout"'));
- assert.ok(home.indexOf('id="todayCard"')<home.indexOf('recomposition.html'));
+
+ assert.ok(html.includes('<section id="workout"'));
+ assert.ok(html.includes('id="todayCard"'));
  const r=run('2026-09-29');r.t.renderWorkout();
  assert.equal(r.el('exerciseJump').innerHTML.match(/<option /g).length,r.t.session().exercises.length);
  assert.match(r.el('todayExercises').innerHTML,/id="machineFold"/);
@@ -543,17 +373,8 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
  const rest=run('2026-09-29',{pupfit_adaptive_recovery_v1:{'2026-09-29':{sleep:8,fatigue:2,sore:2,pain:true}}});rest.t.renderWorkout();assert.equal(rest.el('wTitle').textContent,'Recovery day');
 }
 
-// Optional pelvic-floor routine is separate from workout completion and persists locally.
-{
- const d='2026-09-29',r=run(d),n=r.t.session().exercises.length;
- r.el('pelvicDone').onclick();assert.match(r.el('pelvicDone').textContent,/Done today/);
- assert.equal(r.t.session().exercises.length,n);
- const saved=JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'));assert.equal(saved[d],true);
- r.el('pelvicDone').onclick();assert.equal(JSON.parse(r.storage.getItem('pupfit_pelvic_control_v1'))[d],undefined);
-}
-
 // Transformation studio: pure daily toggles, date-local review and privacy isolation.
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('transform.js','utf8'),ctx);const t=ctx.window.PUPFIT_TRANSFORM,d='2026-12-01';let a=t.toggle({},d,'clean');assert.equal(a[d].clean,true);assert.equal(t.review(a,d).days,1);assert.equal(t.toggle(a,d,'clean')[d].clean,false);assert.equal(t.toggle(a,d,'unknown'),a);assert.equal(t.review({'2026-10-01':{clean:true}},d).days,0);new vm.Script(fs.readFileSync('transform-ui.js','utf8'));const ui=fs.readFileSync('transform-ui.js','utf8');assert.doesNotMatch(ui,/fetch\(|XMLHttpRequest|sendBeacon|pupfit_/);assert.match(fs.readFileSync('sw.js','utf8'),/transform\.html/);assert.match(fs.readFileSync('index.html','utf8'),/href="transform\.html"/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('transform.js','utf8'),ctx);const t=ctx.window.PUPFIT_TRANSFORM,d='2026-12-01';let a=t.toggle({},d,'clean');assert.equal(a[d].clean,true);assert.equal(t.review(a,d).days,1);assert.equal(t.toggle(a,d,'clean')[d].clean,false);assert.equal(t.toggle(a,d,'unknown'),a);assert.equal(t.review({'2026-10-01':{clean:true}},d).days,0);new vm.Script(fs.readFileSync('transform-ui.js','utf8'));const ui=fs.readFileSync('transform-ui.js','utf8');assert.doesNotMatch(ui,/fetch\(|XMLHttpRequest|sendBeacon|pupfit_/);assert.doesNotMatch(fs.readFileSync('sw.js','utf8'),/transform\.html/);assert.doesNotMatch(fs.readFileSync('index.html','utf8'),/href="transform\.html"/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('transform.js','utf8'),ctx);const t=ctx.window.PUPFIT_TRANSFORM;assert.equal(t.goals.length,9);assert.equal(t.normalize({face:10,voice:99}).voice,5);assert.equal(t.normalize({abs:10}).abs,10);assert.match(t.guidance({chest:10}).join(' '),/no regimen guarantees/);assert.match(fs.readFileSync('transform-ui.js','utf8'),/studio_goals_v1/);new vm.Script(fs.readFileSync('transform-ui.js','utf8'));}
 
@@ -563,33 +384,32 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,s={enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0};assert.equal(r.target('2026-12-03',s),null);assert.match(r.target('2026-12-02',s).title,/After-work/);assert.equal(r.target('2026-12-06',s).miles,3);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:true}).hold,true);assert.match(r.target('2026-12-06',{...s,race:'2026-12-12'}).title,/taper/);for(const [,js] of fs.readFileSync('half-marathon.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
-{const seed={pupfit_hybrid_v1:{enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0},'pupfit_run_2026-12-01':{miles:2,mins:25,done:true}};const r=run('2026-12-02',seed);assert.match(r.el('unifiedWeek').innerHTML,/HYBRID ATHLETE/);assert.match(r.el('todayCard').innerHTML,/Upper B/);assert.match(r.el('planList').innerHTML,/Saturday/);assert.match(r.el('planList').innerHTML,/Sunday/);assert.match(r.el('planList').innerHTML,/AFTER WORK/);assert.equal(r.t.getRun('2026-12-01').miles,2);assert.match(r.t.session().name,/Upper B/);}
+
+{const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,start:'2026-12-01',base:3,weekly:8,approved:0},'pupfit_run_2026-12-01':{miles:2,mins:25,done:true}});
+ assert.match(r.el('todayCard').innerHTML,/Upper B/);
+ assert.equal(r.t.getRun('2026-12-01').miles,2);
+ r.t.showDay('2026-12-01');
+ assert.match(r.el('dayDetail').innerHTML,/Logged run: 2 mi/);}
 
 {const ctx={window:{},localStorage:makeStorage({})};vm.runInNewContext(fs.readFileSync('running-schedule.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const r=ctx.window.PUPFIT_RUNNING,p=ctx.window.PUPFIT_PLANS,s={enabled:true,base:6,weekly:15,start:'2026-12-01'};assert.equal(r.strength('2026-12-04',p,s).ex[0][1],1);assert.match(r.strength('2026-12-04',p,s).note,/Recovery-adjusted/);assert.equal(r.strength('2026-12-07',p,s,6).ex[0][1],p[1].ex[0][1]-1);assert.equal(r.strength('2026-12-02',p,s),p[3]);assert.equal(r.strength('2026-12-04',p,{...s,race:'2026-12-04'}),null);assert.equal(r.target('2026-12-06',s,{level:'rest'}).hold,true);assert.equal(r.target('2026-12-06',{enabled:false},{level:'rest'}).hold,true);for(const path of ['reminders.html','coach.html','half-marathon.html'])for(const [,js] of fs.readFileSync(path,'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('sprint.js','utf8'),ctx);const s=ctx.window.PUPFIT_SPRINT,d={start:'2026-12-01',checks:{}};assert.equal(s.status(d,'2026-12-01').day,1);assert.equal(s.status(d,'2026-12-29').finished,true);assert.equal(s.toggle(d,'2026-12-01','fuel').checks['2026-12-01'].fuel,true);assert.equal(s.toggle(d,'2026-12-29','fuel'),d);assert.equal(s.summary(d,'2026-12-05',{},[{date:'2026-12-02',done:true,miles:3}],{}).miles,3);assert.equal(s.review(d,'2026-12-05',{}),null);const r=run('2026-12-02',{pupfit_sprint_v1:d});assert.match(r.el('sprintHome').innerHTML,/DAY 2 OF 28/);for(const [,js] of fs.readFileSync('sprint.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('sprint.js','utf8'),ctx);const s=ctx.window.PUPFIT_SPRINT,d={start:'2026-12-01',checks:{}};assert.equal(s.status(d,'2026-12-01').day,1);assert.equal(s.status(d,'2026-12-29').finished,true);assert.equal(s.toggle(d,'2026-12-01','fuel').checks['2026-12-01'].fuel,true);assert.equal(s.toggle(d,'2026-12-29','fuel'),d);assert.equal(s.summary(d,'2026-12-05',{},[{date:'2026-12-02',done:true,miles:3}],{}).miles,3);assert.equal(s.review(d,'2026-12-05',{}),null);for(const [,js] of fs.readFileSync('sprint.html','utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(js);}
 
-{const r=run('2026-12-02',{pupfit_hybrid_v1:{enabled:true,base:3,weekly:8,start:'2026-12-01'},pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});assert.match(r.el('dailyFocus').innerHTML,/Endurance/);assert.equal(r.t.runLog().filter(x=>x.extra).length,1);assert.match(r.el('combinedProgress').innerHTML,/2.0/);assert.match(r.el('todayCard').innerHTML,/Upper B/);}
+{const r=run('2026-12-02',{pupfit_runs_extra_v1:{'2026-12-01':[{id:'x',miles:2,minutes:24}]}});
+ assert.equal(r.t.runLog().filter(x=>x.extra).length,1);
+ r.t.showDay('2026-12-01');
+ assert.match(r.el('dayDetail').innerHTML,/2 mi · 24 min/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-03'&&c.type==='lower'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.t.session().note,/Weekly adjustment/);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('week-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const W=ctx.window.PUPFIT_WEEK,p=ctx.window.PUPFIT_PLANS,scheduled=d=>p[new Date(d+'T12:00:00Z').getUTCDay()]||null;const x=W.build({date:'2026-12-03',plans:p,scheduled,sessions:{},hybrid:true});assert.ok(x.changes.some(c=>c.to==='2026-12-03'&&c.type==='lower'));assert.equal(x.map['2026-12-06'].plan,null);assert.ok(x.map['2026-12-04'].plan.ex.reduce((n,e)=>n+e[1],0)<=p[5].ex.reduce((n,e)=>n+e[1],0));const r=run('2026-12-03');assert.match(r.el('weekAdjustment').innerHTML,/Today adjusted/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS[1];assert.equal(C.adjust(p,{mode:'balanced',minutes:60}),p);assert.equal(C.adjust(p,{mode:'busy',minutes:15}).ex.length,3);assert.ok(C.adjust(p,{mode:'recovery'}).ex.every(e=>e[1]===1));const r=run('2026-12-07',{pupfit_personal_coach_v1:{mode:'busy',minutes:15}});assert.equal(r.el('coachMode').value,'busy');assert.equal(r.t.session().exercises.length,3);}
 
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS[1];assert.equal(C.adjust(p,{mode:'balanced',minutes:60}),p);assert.equal(C.adjust(p,{mode:'busy',minutes:15}).ex.length,3);assert.ok(C.adjust(p,{mode:'recovery'}).ex.every(e=>e[1]===1));const r=run('2026-12-07',{pupfit_personal_coach_v1:{mode:'busy',minutes:15}});assert.match(r.el('personalBrief').innerHTML,/Busy week/);assert.equal(r.t.session().exercises.length,3);}
+{const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0],n=e.setData.length;e.setData[0].reps=12;e.setData[0].done=true;r.t.adjustLoggedReps(s,e,0,1);assert.equal(e.setData[0].reps,13);r.t.addExtraSet(s,e);assert.equal(e.setData.length,n+1);assert.equal(r.t.session().exercises[0].setData.length,n+1);assert.equal(r.t.session().exercises[0].setData[0].reps,13);assert.match(r.el('exerciseCard').innerHTML,/Log an extra set/);}
 
-{const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0],n=e.setData.length;e.setData[0].reps=12;e.setData[0].done=true;r.t.adjustLoggedReps(s,e,0,1);assert.equal(e.setData[0].reps,13);r.t.addExtraSet(s,e);assert.equal(e.setData.length,n+1);assert.equal(r.t.session().exercises[0].setData.length,n+1);assert.equal(r.t.session().exercises[0].setData[0].reps,13);assert.match(r.el('exerciseCard').innerHTML,/Add set/);}
-
-{const r=run('2026-12-07');r.t.renderWorkout();assert.match(r.el('exerciseCard').innerHTML,/class="repAdjust"/);assert.match(r.el('exerciseCard').innerHTML,/Adjust reps/);const css=fs.readFileSync('polish.css','utf8');assert.match(css,/\.set>\.repAdjust\{grid-column:1\/-1!important;display:flex!important;flex-flow:row nowrap!important/);}
-
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(run('2026-12-08').el('performanceNotes').innerHTML,/Booty Builder Hip Thrust/);}
-
+{const r=run('2026-12-07');r.t.renderWorkout();assert.match(r.el('exerciseCard').innerHTML,/class="repAdjust"/);assert.match(r.el('exerciseCard').innerHTML,/Adjust reps/);assert.match(fs.readFileSync('workout.css','utf8'),/\.repAdjust \{grid-column:1\/-1/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(run('2026-12-08').el('todayCard').innerHTML,/Booty Builder Hip Thrust/);}
 {const r=run('2026-12-08'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
 
-{const home=fs.readFileSync('index.html','utf8');assert.ok(home.indexOf('id="todayCard"')<home.indexOf('id="personalBrief"'));assert.ok(home.indexOf('id="planList"')<home.indexOf('id="personalSettings"'));assert.match(home,/Personal coach &amp; goals/);assert.match(home,/Detailed training history &amp; achievements/);}
-
-{const r=run('2026-12-07');assert.match(r.el('todayCard').innerHTML,/id="start"/);assert.match(r.el('todayCard').innerHTML,/Workout progress/);assert.doesNotMatch(r.el('todayExercises').innerHTML,/id="start"/);const html=fs.readFileSync('index.html','utf8');assert.match(html,/class="rowIcon"/);assert.match(html,/class="headerCalendar"/);}
-
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[2],{mode:'shape',minutes:60}),b=C.adjust(p[1],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[2].ex.reduce((s,e)=>s+e[1],0)+3);assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
-
-{const html=fs.readFileSync('index.html','utf8');assert.ok(fs.readFileSync('sw.js','utf8').includes('./'+html.match(/href="(polish\.css\?v=\d+)"/)[1]),'offline cache matches versioned app styles');assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[6],c),f=C.adjust(p[4],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),3);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
 
@@ -602,12 +422,18 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 // A single guided workout uses actual exercise order, intro volume and saved preferences.
 {
   const d='2026-12-08', r=run(d,{pupfit_personal_coach_v1:{mode:'shape',minutes:60}});
-  const home=r.el('todayCard').innerHTML,plan=r.el('planList').innerHTML;
+
+  const home=r.el('todayCard').innerHTML;
+  r.t.renderCalendar();
+  const plan=r.el('dayDetail').innerHTML;
   assert.match(home,/Booty Builder Hip Thrust[\s\S]*2 sets × 8–12 reps[\s\S]*EGYM Leg Press/);
-  assert.match(plan,/data-plan-date="2026-12-08" aria-current="date"[\s\S]*2 sets × 8–12 reps/);
+  assert.match(plan,/Booty Builder Hip Thrust[\s\S]*2 sets × 8–12 reps/);
   assert.equal((home.match(/id="start"/g)||[]).length,1);
-  assert.equal((plan.match(/ · Optional<\/span>/g)||[]).length,2);
-  assert.doesNotMatch(plan,/You skip/);
+  assert.match(r.el('calendar').innerHTML,/aria-current="date"/);
+  for(const d of ['2026-12-11','2026-12-12']){
+    r.t.showDay(d);
+    assert.match(r.el('dayDetail').innerHTML,/Optional workout/);
+  }
   assert.equal(r.storage.getItem('pupfit_workout_sessions_v2'),null,'preview is not a logged workout');
   const current=r.t.session(), first=current.exercises[0];
   first.setData[0]={done:true,reps:'10',weight:'65'};
@@ -648,7 +474,7 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
   const r=run(date,{[key]:original});
   assert.equal(r.t.prescription({name:'EGYM Biceps Curl'}).load,'17 out / 21 return');
   assert.equal(r.t.prescription({name:'EGYM Triceps Press'}).load,'EGYM calibrated');
-  r.t.renderWorkout();r.t.renderToday();r.t.renderGrowth();r.t.renderPlan();
+  r.t.renderWorkout();r.t.renderToday();r.t.renderCalendar();
   assert.match(r.el('exerciseCard').innerHTML,/Read only[\s\S]*45 lb/);
   assert.doesNotMatch(r.el('exerciseCard').innerHTML,/extraSet|data-repplus/);
   const s=r.t.session(),e=s.exercises[0];
@@ -657,8 +483,15 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
   assert.equal(r.storage.getItem(key),original);
   assert.deepEqual(JSON.parse(JSON.stringify(r.t.sessions)),data);
   const older=run(date,{[key]:{[legacy.id]:legacy}});
+  legacy.custom.note='A quote " with punctuation: }],[,{ and slash \\';
+  const bytes=JSON.stringify(legacy,null,2);
+  older.storage.setItem(key,'{'+JSON.stringify(legacy.id)+': '+bytes+'}');
   older.t.addExtraSet(older.t.session(),older.t.session().exercises[0]);
+  assert.ok(older.storage.getItem(key).includes(bytes),'new log preserves raw older records');
+  older.t.adjustLoggedReps(older.t.session(),older.t.session().exercises[0],0,1);
+  assert.ok(older.storage.getItem(key).includes(bytes),'repeated edits preserve raw older records');
   assert.deepEqual(JSON.parse(older.storage.getItem(key))[legacy.id],legacy,'new work preserves old records');
+  legacy.custom.note='retain';
   const broken=run(date,{[key]:'{bad json'});
   assert.equal(broken.storage.getItem(key),'{bad json');
   assert.match(broken.el('storageWarning').textContent,/Saving is paused/);
@@ -678,7 +511,35 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
   restore.t.importBackup(JSON.stringify(backup));
   assert.equal(reloaded,true);
   assert.deepEqual(JSON.parse(restore.storage.getItem(key)),data,'restore missing old ID and keep local conflict');
+  const raw=restore.storage.getItem(key);
+  reloaded=false;
+  restore.t.importBackup(JSON.stringify({data:{pupfit_extraneous:'test',[key]:{invalid:{exercises:'not an array'}}}}));
+  assert.equal(restore.storage.getItem(key),raw);
+  assert.equal(restore.storage.getItem('pupfit_extraneous'),null);
+  assert.equal(reloaded,false);
   const reopened=run(date,{[key]:restore.storage.getItem(key)});
   assert.deepEqual(JSON.parse(reopened.storage.getItem(key)),data);
+}
+
+// Four weeks by local calendar date; use actual working sets, never a future result,
+// a skipped/extra set, or a made-up combination of heaviest weight and most reps.
+{
+ const sessions={};
+ for(const [day,weight,reps] of [
+   ['2026-11-15',400,20],['2026-11-17',70,8],['2026-12-01',70,10],['2026-12-08',75,9],['2026-12-10',100,12]
+ ]){
+   sessions[day]={date:day,status:'complete',exercises:[
+     {name:'Booty Builder Hip Thrust',setData:[{weight:300,reps:8,done:true,extra:true},{weight,reps,done:true},{weight:60,reps:15,done:true}]},
+     {name:'EGYM Leg Press',setData:[{outWeight:120,returnWeight:135,reps:11,done:true}]}
+   ]};
+ }
+ const r=run('2026-12-08',{pupfit_workout_sessions_v2:sessions});
+ const {slots,sessionsByLift}=r.t.checkIns();
+ assert.deepEqual(Array.from(slots),['2026-11-16','2026-11-23','2026-11-30','2026-12-07']);
+ assert.deepEqual(Array.from(sessionsByLift[0].byWeek,x=>x.length),[1,0,1,1]);
+ assert.match(r.el('liftHistory').innerHTML,/70 lb × 8 reps[\s\S]*75 lb × 9 reps/);
+ assert.match(r.el('liftHistory').innerHTML,/120\/135 × 11 reps/);
+ assert.doesNotMatch(r.el('liftHistory').innerHTML,/400 lb|300 lb|100 lb|15 reps/);
+ assert.match(r.el('phases').innerHTML,/Week 4/);
 }
 console.log('All regression checks passed.');
