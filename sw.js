@@ -1,8 +1,11 @@
-const C = 'pupfit-v58';
-const A = ['./', './index.html', './machine-plan.html', './meals.html', './progress.html', './physique-goal.html', './recomposition.html',
-  './reminders.html', './half-marathon.html', './running-schedule.js', './6-week-transformation.md', './plan.js', './beginner.js', './weekly-coach.js', './adaptive-coach.js', './sprint.html', './sprint.js', './week-coach.js', './personal-coach.js', './appearance.html', './transform.html', './transform.js', './transform-ui.js', './coach.html', './coach-share.js', './polish.css', './polish.css?v=58', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const C = 'pupfit-v59';
+const A = ['./', './index.html', './workout.css?v=59', './running-schedule.js', './plan.js', './beginner.js',
+  './adaptive-coach.js', './week-coach.js', './personal-coach.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(A)).then(() => self.skipWaiting()));
+  // The old shell may still be fresh in the HTTP cache during an upgrade.
+  // Always install matching HTML, JS and CSS before taking over offline pages.
+  const assets = A.map(url => new Request(url, {cache: 'reload'}));
+  e.waitUntil(caches.open(C).then(c => c.addAll(assets)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
