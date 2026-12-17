@@ -59,7 +59,7 @@ function run(date, seed = {}) {
   let js = [...fs.readFileSync('index.html', 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const anchor = '\nrenderToday();renderCalendar();renderGrowth();renderPlan();';
   assert.ok(js.includes(anchor), 'expected init anchor in index.html');
-  js = js.replace(anchor, '\nwindow.__test={busyOptions,busySwap,addExtraSet,adjustLoggedReps,renderToday,renderWorkout,renderCalendar,renderGrowth,renderPlan,prescription,advice,backupData,session,recentMissed,isMissedDay,adherenceNote,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,e1rm,sparkSVG,today,plans,get sessions(){return sessions},get swaps(){return swaps},getChecklist,setChecklist,renderChecklist,liftTrend,goalCheck,completeAll,praise,toast,babyRank,rankCard,stickerChart,renderStickers,dailyNote,renderDailyNote,getBottles,setBottles,renderBottles,getBedtime,setBedtime,renderBedtime,tuckIn,stuffieStage,stuffieName,renderStuffie,gradeLetter,weekDates,reportCard};' + anchor);
+  js = js.replace(anchor, '\nwindow.__test={busyOptions,busySwap,addExtraSet,adjustLoggedReps,renderToday,renderWorkout,renderCalendar,renderGrowth,renderPlan,prescription,advice,backupData,importBackup,session,recentMissed,isMissedDay,adherenceNote,restSeconds,getRun,pace,runLog,detectPRs,cycleSwap,e1rm,sparkSVG,today,plans,get sessions(){return sessions},get swaps(){return swaps},getChecklist,setChecklist,renderChecklist,liftTrend,goalCheck,completeAll,praise,toast,babyRank,rankCard,stickerChart,renderStickers,dailyNote,renderDailyNote,getBottles,setBottles,renderBottles,getBedtime,setBedtime,renderBedtime,tuckIn,stuffieStage,stuffieName,renderStuffie,gradeLetter,weekDates,reportCard};' + anchor);
   vm.runInContext(js, ctx);
   return { ctx, el, storage, t: ctx.window.__test };
 }
@@ -429,6 +429,9 @@ for (const date of week) {
     pupfit_bottles_v1: bot,
     'pupfit_run_2026-10-04': { miles: 3, mins: 25, done: true, at: 1 },
   });
+  // Friday is optional; a full Mon–Thu week still gets credit for all four main lifts.
+  const coreOnly=Object.fromEntries(Object.entries(sess).filter(([,s])=>s.date<'2026-10-02'));
+  assert.match(run('2026-10-04',{pupfit_workout_sessions_v2:coreOnly}).t.reportCard(),/4\/5/);
   const html = r2.t.reportCard();
   assert.match(html, /5\/5/);
   assert.match(html, /7\/7/);
@@ -586,7 +589,7 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[2],{mode:'shape',minutes:60}),b=C.adjust(p[1],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[2].ex.reduce((s,e)=>s+e[1],0)+3);assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
 
-{const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('polish.css?v=50'));assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
+{const html=fs.readFileSync('index.html','utf8');assert.ok(fs.readFileSync('sw.js','utf8').includes('./'+html.match(/href="(polish\.css\?v=\d+)"/)[1]),'offline cache matches versioned app styles');assert.ok(html.includes('id="criticalDashboardStyles"'));const icons=[...html.matchAll(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/g)];assert.ok(icons.length>=10);assert.ok(icons.every(m=>/width="22" height="22"/.test(m[0])));assert.match(html,/max-width:22px!important;max-height:22px!important/);}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[6],c),f=C.adjust(p[4],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),3);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
 
@@ -595,4 +598,87 @@ console.log('PASS: parse; 7-day render; Sat rest / Sun run / Mon plan; prescript
 {const c={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),c);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const P=c.window.PUPFIT_PERSONAL,p=c.window.PUPFIT_PLANS,o={mode:'shape',minutes:60};assert.ok(P.adjust(p[2],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(P.adjust(p[4],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.equal(P.finisher(2,{level:'ready'},o).minutes,10);assert.equal(P.finisher(0,{level:'ready'},o),null);assert.equal(P.finisher(4,{level:'rest'},o),null);assert.equal(P.finisher(3,{level:'light'},o).minutes,0);}
 
 {const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),c);const p=c.window.PUPFIT_PLANS;assert.equal(Object.keys(p).length,6);assert.ok(p[6].ex.every(e=>e[1]===1));assert.ok(p[6].ex.every(e=>!/leg|hip thrust|kickback/i.test(e[0])));assert.equal(p[0],undefined);assert.equal(c.window.PUPFIT_PERSONAL.finisher(6,{level:'ready'},{mode:'shape',minutes:60}).minutes,5);assert.equal(c.window.PUPFIT_PERSONAL.finisher(6,{level:'rest'},{mode:'shape',minutes:60}),null);}
+
+// A single guided workout uses actual exercise order, intro volume and saved preferences.
+{
+  const d='2026-12-08', r=run(d,{pupfit_personal_coach_v1:{mode:'shape',minutes:60}});
+  const home=r.el('todayCard').innerHTML,plan=r.el('planList').innerHTML;
+  assert.match(home,/Booty Builder Hip Thrust[\s\S]*2 sets × 8–12 reps[\s\S]*EGYM Leg Press/);
+  assert.match(plan,/data-plan-date="2026-12-08" aria-current="date"[\s\S]*2 sets × 8–12 reps/);
+  assert.equal((home.match(/id="start"/g)||[]).length,1);
+  assert.equal((plan.match(/ · Optional<\/span>/g)||[]).length,2);
+  assert.doesNotMatch(plan,/You skip/);
+  assert.equal(r.storage.getItem('pupfit_workout_sessions_v2'),null,'preview is not a logged workout');
+  const current=r.t.session(), first=current.exercises[0];
+  first.setData[0]={done:true,reps:'10',weight:'65'};
+  r.t.renderToday();
+  assert.match(r.el('todayCard').innerHTML,/Set 2 of 2[\s\S]*Continue workout/);
+  const alternate=run(d,{pupfit_machine_preferences_v1:{'Booty Builder Hip Thrust':'Cable Glute Kickback'}});
+  assert.match(alternate.el('todayCard').innerHTML,/Cable Glute Kickback/);
+  assert.doesNotMatch(alternate.el('todayCard').innerHTML,/Booty Builder Hip Thrust/);
+  for(const date of ['2026-12-11','2026-12-12']){
+    const day=run(date);
+    assert.match(day.el('todayCard').innerHTML,/Optional recovery[\s\S]*Rest today/);
+    day.el('restInstead').onclick();
+    assert.doesNotMatch(day.el('todayCard').innerHTML,/id="start"/);
+    assert.equal(day.storage.getItem('pupfit_workout_sessions_v2'),null);
+  }
+  const rest=run(d,{pupfit_adaptive_recovery_v1:{[d]:{pain:true}}});
+  assert.doesNotMatch(rest.el('todayCard').innerHTML,/id="start"|Hip Thrust/);
+  assert.match(rest.el('todayCard').innerHTML,/Rest today/);
+  const sunday=run('2026-12-13',{pupfit_hybrid_v1:{enabled:true}});
+  assert.match(sunday.el('todayCard').innerHTML,/baseline/);
+  assert.doesNotMatch(sunday.el('todayCard').innerHTML,/runDone|id="start"/);
+}
+
+// Opening, rerendering and reviewing must not modify legacy fields or saved IDs.
+{
+  const key='pupfit_workout_sessions_v2',date='2026-12-08';
+  const legacy={
+    id:'2026-12-07|1',date:'2026-12-07',dow:1,name:'From the old plan',status:'partial',
+    exercises:[
+      {name:'Cable Curl',setData:[{outWeight:17,returnWeight:21,reps:8,done:true}]},
+      {name:'Triceps Extension Machine',setData:[{weight:45,reps:10,done:true}]},
+    ],
+    custom:{note:'retain'},
+  };
+  const done={...legacy,id:date+'|2',date,dow:2,status:'complete',completedAt:123};
+  const data={ [legacy.id]:legacy, [done.id]:done };
+  const original=JSON.stringify(data,null,2);
+  const r=run(date,{[key]:original});
+  assert.equal(r.t.prescription({name:'EGYM Biceps Curl'}).load,'17 out / 21 return');
+  assert.equal(r.t.prescription({name:'EGYM Triceps Press'}).load,'EGYM calibrated');
+  r.t.renderWorkout();r.t.renderToday();r.t.renderGrowth();r.t.renderPlan();
+  assert.match(r.el('exerciseCard').innerHTML,/Read only[\s\S]*45 lb/);
+  assert.doesNotMatch(r.el('exerciseCard').innerHTML,/extraSet|data-repplus/);
+  const s=r.t.session(),e=s.exercises[0];
+  r.t.addExtraSet(s,e);
+  r.t.adjustLoggedReps(s,e,0,1);
+  assert.equal(r.storage.getItem(key),original);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.t.sessions)),data);
+  const older=run(date,{[key]:{[legacy.id]:legacy}});
+  older.t.addExtraSet(older.t.session(),older.t.session().exercises[0]);
+  assert.deepEqual(JSON.parse(older.storage.getItem(key))[legacy.id],legacy,'new work preserves old records');
+  const broken=run(date,{[key]:'{bad json'});
+  assert.equal(broken.storage.getItem(key),'{bad json');
+  assert.match(broken.el('storageWarning').textContent,/Saving is paused/);
+  assert.doesNotMatch(broken.el('todayCard').innerHTML,/id="start"/);
+  const other=run(date,{[key]:{[legacy.id]:legacy}});
+  other.storage.setItem(key,original); // Another tab saved a finished workout.
+  other.t.addExtraSet(other.t.session(),other.t.session().exercises[0]);
+  assert.equal(other.storage.getItem(key),original);
+  assert.match(other.el('storageWarning').textContent,/another tab/);
+
+  const restore=run(date,{[key]:{[done.id]:done}});
+  let reloaded=false;
+  restore.ctx.location={reload(){ reloaded=true }};
+  restore.ctx.FileReader=class {readAsText(file){this.result=file;this.onload()}};
+  const backup=r.t.backupData();
+  backup.data[key][done.id].name='Older conflicting copy';
+  restore.t.importBackup(JSON.stringify(backup));
+  assert.equal(reloaded,true);
+  assert.deepEqual(JSON.parse(restore.storage.getItem(key)),data,'restore missing old ID and keep local conflict');
+  const reopened=run(date,{[key]:restore.storage.getItem(key)});
+  assert.deepEqual(JSON.parse(reopened.storage.getItem(key)),data);
+}
 console.log('All regression checks passed.');

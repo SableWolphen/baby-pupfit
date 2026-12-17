@@ -62,7 +62,7 @@ Optional light upper-body and gentle mobility. Leave at least 3–4 reps in rese
 
 Saturday gym day: 20–30 minutes total, light technique and mobility. Leave at least 4 clean reps in reserve. No heavy leg work, hard cardio, or catch-up sets before Sunday. If tired, choose gentle mobility or full rest.
 
-Sunday: no machine lifting; optional conversational long run or walk. Four main lifting days (Monday–Thursday); Friday and Saturday are short, light sessions that protect Sunday. Prioritize progressive overload over extra sets.
+Sunday: no machine lifting; optional conversational long run or walk. Four main lifting days (Monday–Thursday); Friday and Saturday are optional, light sessions that protect Sunday. Prioritize progressive overload over extra sets.
 
 ## Progression
 Warm up 5–10 minutes, then lighter practice sets. Start with two working sets if adapting; the app uses introductory volume for the first three logged lifting sessions. Extend introductory volume if needed. Aim for 2–3 reps in reserve, rest 2–3 minutes for compounds and 90–120 seconds for accessories. When every set reaches the upper rep target at the same load with at least two reps left, use the smallest available increase. EGYM follows calibrated resistance; never override programmed loads. If recovery declines, reduce sets or rest. Never make up missed sets.
@@ -75,9 +75,18 @@ Existing workout history remains in browser-local storage. Export a backup befor
 
 Live: https://sablewolphen.github.io/baby-pupfit/
 
-Regression checks: `node verify.cjs`.
+## Using the app
 
-Today's workout automatically adopts new plan exercises. Logged sets and substitutions are preserved; older dated sessions never change. If a completed workout gains a new exercise, it reopens as partial without losing completed sets.
+**Today** shows one session with the next two exercises, current targets, and a start, continue, or review button. **All exercises** jumps to a specific movement. **Change today’s plan** opens time and focus settings or lets you take a recovery day before logging. Friday and Saturday can be skipped. On Sunday the run, walk, or recovery guidance follows your running settings.
+
+**Plan** shows saved sets on past days and provisional targets on future days. Today uses the same actual session as Workout, including introductory volume, substitutions, and recovery adjustments. Completed sessions are read-only. Active sessions may update unlogged slots, never completed sets.
+
+**Plan → Data backup & restore** exports the existing `pupfit_*` data. Import restores missing workout IDs and keeps local copies when the same ID exists. Opening a screen is not a save: a preview doesn’t overwrite a workout or create a new stored ID. Older arm exercise names stay intact; compatible smart settings are recognized when read. If another tab changed the same session, reload to review its saved copy before editing.
+
+### Regression checks
+
+- `node verify.cjs` runs the dependency-free suite used by GitHub Actions.
+- Optional browser test: install Python Playwright and Chromium (`python -m pip install playwright`, `python -m playwright install chromium`), then run `python tests/mobile_smoke.py`. Set `PUPFIT_CHROMIUM` to use an existing Chromium executable. This starts a loopback server, uses isolated profiles with synthetic records, exercises the app’s home page across a week, and checks a real download/import round-trip. No live app account or device logs are used.
 
 ## Adaptive coach
 Daily recovery check reduces unlogged set targets when sleep, fatigue or soreness suggest caution. Pain prompts rest/assessment. Recent same-machine strength trends can reduce volume and block increases. Optional conventional-machine working-set baselines are used until actual logs exist. EGYM stays calibrated by its own system. No maximal tests, automatic calorie cuts, or guaranteed physique outcomes. All inputs remain browser-local.
@@ -89,11 +98,11 @@ Progression safety: complete the full previous prescription before increasing lo
 
 Transformation studio: daily care, goal modes, 14-day consistency review, up to 20 resized local progress photos and optional clinician-guided health journal. Studio records use separate local keys and are excluded from workout backup and coach export. Local storage is not encrypted; clearing browser data deletes it. No automatic medical dosing or photo-based predictions.
 
-Hybrid mode: enable in the half-marathon page, enter current longest run and typical weekly mileage. Tuesday and Wednesday easy runs after work, Sunday long run, Wednesday replaces optional lifting with mobility, Saturday recovery. Mileage advances only by explicit approval and is capped; race-week taper and recent Sunday run may reduce gym volume. No automatic race-readiness claims. Existing logs retained.
+Hybrid mode: enable in the half-marathon page, enter current longest run and typical weekly mileage. Optional Monday and Wednesday easy runs after work, Sunday long run, and optional light recovery work on Friday and Saturday. Mileage advances only by explicit approval and is capped; race-week taper and recent Sunday run may reduce gym volume. No automatic race-readiness claims. Existing logs retained.
 
 Unified dashboard: Today shows weekly gym and running logs, Plan combines all seven days, Calendar includes actual run history. Running settings remain on the dedicated configuration page. Existing browser storage keys unchanged.
 
-Unified follow-up: Friday and Monday lower-body reductions use the shared strength scheduler, race day and following day have no scheduled lifting, calendar reminders include separate evening and Sunday run times, and optional coach exports include run history. Local data is not transmitted automatically.
+Unified follow-up: hybrid recovery and taper adjustments use the shared strength scheduler, race day and following day have no scheduled lifting, calendar reminders include separate evening and Sunday run times, and optional coach exports include run history. Local data is not transmitted automatically.
 
 28-day focus sprint: optional local progress layer with four weekly phases, real gym/run totals, daily care checkboxes and measurement comparisons. No changes to underlying strength or race prescriptions, no body-shape guarantee, no automatic upload.
 
