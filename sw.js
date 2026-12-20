@@ -1,5 +1,5 @@
-const C = 'pupfit-v59';
-const A = ['./', './index.html', './workout.css?v=59', './running-schedule.js', './plan.js', './beginner.js',
+const C = 'pupfit-v60';
+const A = ['./', './index.html', './workout.css?v=60', './running-schedule.js', './plan.js', './beginner.js',
   './adaptive-coach.js', './week-coach.js', './personal-coach.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   // The old shell may still be fresh in the HTTP cache during an upgrade.

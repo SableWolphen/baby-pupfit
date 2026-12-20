@@ -149,3 +149,5 @@ details details {margin-top:10px}
   .brand-line {margin-bottom:8px}
   .label {letter-spacing:.045em}
 }
+
+.guide summary{color:var(--mint)}.guide h3{font-size:17px;margin:16px 0 6px}.guide p{font-size:14px;color:var(--muted);margin:7px 0 12px}.lift{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:14px}.lift b{white-space:nowrap;color:var(--pink)}.guide a{color:var(--mint)}.guide details{padding:10px 0;border-bottom:1px solid var(--line)}.guide details summary{color:var(--ink);font-size:15px}

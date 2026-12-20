@@ -42,9 +42,9 @@ def storage(page):
 
 
 def open_app(browser, url, errors, date, records=None, width=360, preferences=None):
-    seeded = {KEY: records or {}, **(preferences or {})}
+    seeded = {'pupfit_split_v1': 'classic', KEY: records or {}, **(preferences or {})}
     state = {'origins': [{'origin': url, 'localStorage': [
-        {'name': key, 'value': json.dumps(value)} for key, value in seeded.items()
+        {'name': key, 'value': json.dumps(value)} for key, value in seeded.items() if value is not None
     ]}], 'cookies': []}
     context = browser.new_context(
         storage_state=state, locale='en-US', timezone_id='UTC',
@@ -259,7 +259,7 @@ def keyboard_and_offline(browser, url, errors, server):
     assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
     page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate('caches.keys()') == ['pupfit-v59']
+    assert page.evaluate('caches.keys()') == ['pupfit-v60']
     # Chromium can still send service-worker fetches despite browser offline emulation.
     # This is deliberately the final test: take the origin completely offline.
     server.shutdown()
@@ -274,6 +274,30 @@ def keyboard_and_offline(browser, url, errors, server):
     page.context.close()
 
 
+def five_day(browser, url, errors):
+    for index, heading in enumerate(['Glute strength', 'Upper body + abs', 'Outer hips + hamstrings',
+                                     'Core + easy cardio', 'Glutes + thighs', 'Easy cardio or rest', 'Easy run or walk']):
+        page = open_app(browser, url, errors, f'2026-12-{7+index:02}', preferences={'pupfit_split_v1': None})
+        assert heading in page.locator('#todayCard').inner_text()
+        page.locator('#weeklyGuide > summary').click()
+        assert page.locator('#weekList details').count() == 5
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if index == 0:
+            page.locator('#start').click()
+            page.locator('[data-w="0"]').fill('40')
+            page.locator('[data-r="0"]').fill('10')
+            page.locator('[data-d="0"]').click()
+            page.reload()
+            assert 'Continue workout' in page.locator('#start').inner_text()
+            page.locator('#adaptivePanel > summary').click()
+            page.locator('#split').select_option('classic')
+            page.locator('#applySplit').click()
+            page.wait_for_function("document.querySelector('#weeklyGuide').hidden")
+            assert 'Glute strength' in page.locator('#todayCard').inner_text()
+            assert storage(page)['2026-12-07|1']['exercises'][0]['setData'][0]['done']
+        page.context.close()
+
+
 def main():
     errors = []
     handler = partial(QuietHandler, directory=str(ROOT))
@@ -285,6 +309,7 @@ def main():
                 browser = pw.chromium.launch(executable_path=os.environ.get("PUPFIT_CHROMIUM"))
                 try:
                     history_roundtrip(browser, url, errors, Path(temp))
+                    five_day(browser, url, errors)
                     week(browser, url, errors)
                     review_and_recovery(browser, url, errors)
                     keyboard_and_offline(browser, url, errors, server)

@@ -39,7 +39,7 @@ function makeStorage(seed) {
 function run(date, seed = {}) {
   const elements = new Map();
   const el = id => { if (!elements.has(id)) elements.set(id, mkEl(id)); return elements.get(id); };
-  const storage = makeStorage({pupfit_personal_coach_v1:{mode:'balanced',minutes:60},...seed});
+  const storage = makeStorage({pupfit_split_v1:JSON.stringify("classic"),pupfit_personal_coach_v1:{mode:'balanced',minutes:60},...seed});
   const RealDate = Date;
   class FakeDate extends RealDate {
     constructor(...a) { super(...(a.length ? a : [date + 'T12:00:00'])); }
@@ -150,7 +150,7 @@ for (const date of week) {
   assert.equal(b.v, 1);
   assert.equal(b.app, 'baby-pupfit');
   assert.ok(b.exportedAt);
-  assert.deepEqual(Object.keys(b.data).sort(), ['pupfit_personal_coach_v1', 'pupfit_progress_v1', 'pupfit_run_2026', 'pupfit_workout_sessions_v2']);
+  assert.deepEqual(Object.keys(b.data).sort(), ['pupfit_personal_coach_v1', 'pupfit_progress_v1', 'pupfit_run_2026', 'pupfit_split_v1', 'pupfit_workout_sessions_v2']);
   // restore into a fresh browser: seed data survives intact (app may add today's session on load)
   const r2 = run('2026-09-28', b.data);
   assert.equal(JSON.parse(r2.storage.getItem('pupfit_workout_sessions_v2')).a, 1);

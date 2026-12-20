@@ -2,7 +2,61 @@
 
 EōS machine/cable program for glute and thigh development, stronger arms and core, and balanced upper-body strength. Appearance is individual; no deadline or exact proportions guaranteed.
 
-## Weekly prescription
+## Five-day machine plan (default)
+
+Choose the original four-day routine under **Adjust workout → Weekly schedule**. The selection stays on this device. A started workout keeps its logged movements. Use the weekly guide for the full prescription and the workout screen for recovery and time adjustments. The food guide illustrates a day around 130 g of protein. Adjust portions to individual needs.
+
+### Monday — Lower A • Glute strength
+
+- Booty Builder Hip Thrust 3 × 10–15
+- EGYM Leg Press 2 × 10–15
+- EGYM Leg Curl 2 × 10–15
+- Booty Builder Hip Abduction 2 × 12–20
+
+Keep ribs down on thrusts. Pause at the top without arching. Leave 2–3 good reps in reserve.
+
+### Tuesday — Upper A • Upper body + abs
+
+- EGYM Row 2 × 10–15
+- EGYM Chest Press 2 × 10–15
+- ISO-Lateral Lat Pulldown 2 × 8–12
+- EGYM Biceps Curl 2 × 10–15
+- Ab Crunch Machine 2 × 10–15
+
+Keep shoulders relaxed on rows and control the return on crunches.
+
+### Wednesday — Lower B • Outer hips + hamstrings
+
+- Booty Builder Hip Abduction 2 × 12–20
+- EGYM Leg Curl 3 × 10–15
+- Glute Kickback Machine 2 × 12–15
+- EGYM Leg Extension 2 × 10–15
+
+Lighter day. Keep hips steady on kickbacks. Match both sides and leave 3 reps in reserve.
+
+### Thursday — Upper B • Core + easy cardio
+
+- ISO-Lateral Lat Pulldown 2 × 8–12
+- EGYM Chest Press 2 × 10–15
+- Pec Fly / Rear-Delt Machine 2 × 12–15
+- EGYM Triceps Press 2 × 10–15
+- Ab Crunch Machine 2 × 10–15
+
+Use rear-delt mode. Finish with 15–20 minutes of easy cycling or treadmill walking if comfortable.
+
+### Friday — Lower C • Glutes + thighs
+
+- EGYM Leg Press 3 × 10–15
+- Booty Builder Hip Thrust 2 × 10–15
+- EGYM Leg Extension 2 × 10–15
+- EGYM Leg Curl 2 × 10–15
+- Standing Calf Raise 2 × 12–20
+
+Keep heels planted and hips against the pad on presses. Stop before your pelvis rolls up.
+
+Saturday is optional walking or cycling. Sunday is an easy run, walk or rest.
+
+## Classic weekly prescription
 
 _Matches the live app (plan.js). Update this section whenever the plan changes._
 
@@ -72,11 +126,11 @@ Warm up 5–10 minutes, then lighter practice sets. Start with two working sets 
 [Open Baby PupFit](https://sablewolphen.github.io/baby-pupfit/). The app has two destinations.
 
 - **Workout:** start or continue today’s exercises. Use **All exercises** to jump to a machine. Log real reps and loads, mark sets done, or save early. Completed sessions are read-only. **Adjust workout** changes available time or focus and offers a recovery check. Logged sets stay intact. Stop if something hurts; no catch-up sets.
-- **Calendar:** pick a date for a saved workout, prior runs, or a preview. Arrow keys move between dates. Tap the header date to jump back to today. Ends of weeks are optional recovery, not missed sessions.
+- **Calendar:** pick a date for a saved workout, prior runs, or a preview. Arrow keys move between dates. Tap the header date to jump back to today. Saturday and Sunday are optional.
 
 ### 4-week strength check
 
-Tuesday and Thursday start with hip thrust and leg press, subject to substitutions and recovery. Start with comfortable working sets. Progress clean reps, then use the smallest appropriate load increase when eligible. Use the fourth week to compare first working sets on the same machine. Workout shows the current calendar week plus three earlier weeks. It excludes unfinished, skipped, extra and future sets. The check is a strength and consistency review, not a prediction of appearance. Smart machines show out and return resistance separately.
+On the default plan, compare Monday and Friday. On Classic, Tuesday and Thursday start with hip thrust and leg press, subject to substitutions and recovery. Start with comfortable working sets. Progress clean reps, then use the smallest appropriate load increase when eligible. Use the fourth week to compare first working sets on the same machine. Workout shows the current calendar week plus three earlier weeks. It excludes unfinished, skipped, extra and future sets. The check is a strength and consistency review, not a prediction of appearance. Smart machines show out and return resistance separately.
 
 ### Local history
 

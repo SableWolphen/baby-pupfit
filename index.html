@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070812"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Baby PupFit</title>
-<link rel="stylesheet" href="workout.css?v=59">
+<link rel="stylesheet" href="workout.css?v=60">
 </head>
 <body>
 <main class="wrap">
@@ -18,9 +18,31 @@
  <section id="workout" aria-label="Workout">
   <div id="overview">
    <div id="todayCard" tabindex="-1" class="card hero"></div>
-   <div id="todayExercises"></div>
+   <details class="card guide" id="weeklyGuide"><summary>Weekly plan · 5 gym days</summary>
+<p>Warm up for 5–10 minutes, then try a lighter practice set on your first machine. The list shows full working sets. Your logger starts smaller for the first three sessions and can scale down for recovery.</p><div id="weekList"></div><h3>Weekend · optional</h3><p>Saturday is an easy walk or bike ride for 15–25 minutes. Sunday is a comfortable run or walk for 20–35 minutes. Rest either day if needed.</p>
+<h3>When to add weight</h3><p>Finish each set with 2–3 good reps left. Rest 2–3 minutes after presses and thrusts, 90–120 seconds on smaller movements. When all sets reach the top of the range at one load with good form and two reps left, try the smallest increase next time. Follow EGYM calibration.</p>
+<p>For example, work from 10, 10, 10 to 15, 15, 15 on a 3 × 10–15 movement before increasing the load. Stop for pain. If fatigue persists, reduce sets or rest. Skip missed work.</p>
+<h3>Every four weeks</h3><p>Review hip thrusts and leg presses below. If useful, compare waist at the navel, hips at the fullest point and mid-thigh under similar conditions. Strength gains with a stable waist are progress. No deadline for measurements.</p>
+<p>Logs stay in this browser. Use Calendar → Data backup &amp; restore before moving it or clearing storage.</p>
+</details>
+<details class="card guide"><summary>Food plan · 130 g protein</summary>
+<p>Example target for a healthy adult lifting regularly. Individual needs vary. Keep portions near what maintains your weight for the first two weeks. Eat on rest days too. Follow any prescribed protein limits.</p>
+<h3>Example day</h3>
+<div class="lift">Greek yogurt (1 cup), oats (½ cup dry), berries and an egg<b>≈ 33 g</b></div>
+<div class="lift">Chicken (4 oz cooked), rice, vegetables and olive oil<b>≈ 39 g</b></div>
+<div class="lift">Cottage cheese (¾ cup) and fruit<b>≈ 20 g</b></div>
+<div class="lift">Salmon (5 oz cooked), potato and greens<b>≈ 36 g</b></div>
+<p>Amounts vary by brand. Adjust rice, potatoes, fats and snacks for energy and hunger. This is a protein example, not a calorie cap.</p>
+<h3>Fit it around work</h3><p>For an evening workout, try a snack around 4:30–5 pm and dinner after training. Drink water with meals and during exercise.</p>
+<h3>Adjust after two weeks</h3><p>If your lifts improve and your waist is steady, keep portions consistent. If weight is falling and recovery suffers, add a snack. If waist and weight both keep rising beyond your preference, reduce one extra portion slightly and reassess in two weeks.</p>
+<p>Sources · ACSM resistance training guidance (2026) and Morton et al. (2018), PMID 28698222.</p></details><div id="todayExercises"></div>
    <details class="card" id="adaptivePanel">
     <summary>Adjust workout</summary>
+    <label>Weekly schedule<select id="split">
+      <option value="five">5 days · Lower body Mon, Wed, Fri</option>
+      <option value="classic">Classic · Lower body Tue, Thu</option>
+    </select></label>
+    <button class="btn secondary" id="applySplit">Use this schedule</button>
     <div id="adjustOptions">
      <label>Time available<select id="coachMinutes">
       <option value="15">15 minutes</option><option value="30">30 minutes</option>
@@ -48,10 +70,10 @@
    </details>
    <details class="card" id="checkpoint">
     <summary>4-week strength check</summary>
-    <div class="sub">Tuesday &amp; Thursday · Glutes and thighs</div>
+    <div class="sub" id="checkDays">Tuesday &amp; Thursday · Glutes and thighs</div>
     <div id="liftHistory"></div>
     <ol id="phases"></ol>
-    <p class="sub">Keep Friday and Saturday light or rest. Stop if anything hurts. Four weeks is a strength check, not a deadline for changing shape.</p>
+    <p class="sub" id="checkNote">Keep Friday and Saturday light or rest. Stop if anything hurts. Four weeks is a strength check, not a deadline for changing shape.</p>
    </details>
   </div>
   <div id="logger" hidden>
@@ -93,8 +115,23 @@
 <div id="toast" role="status"></div>
 <script src="plan.js"></script><script src="beginner.js"></script><script src="running-schedule.js"></script><script src="adaptive-coach.js"></script><script src="week-coach.js"></script><script src="personal-coach.js"></script><script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id), plans=window.PUPFIT_PLANS||{},swaps=window.PUPFIT_SWAPS||{},running=window.PUPFIT_RUNNING||{}, now=new Date(), dow=now.getDay(), pad=n=>String(n).padStart(2,'0'), toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), today=toISO(now), key='pupfit_workout_sessions_v2';
+const five=!!window.PUPFIT_FIVE && localStorage.getItem('pupfit_split_v1')!=='"classic"';
+const $=id=>document.getElementById(id), plans=five?window.PUPFIT_FIVE:window.PUPFIT_PLANS||{},swaps=five?Object.fromEntries(Object.entries(window.PUPFIT_SWAPS).map(([k,v])=>[k,v.filter(n=>!window.PUPFIT_BEGINNER?.get(n))])):window.PUPFIT_SWAPS||{},running=window.PUPFIT_RUNNING||{}, now=new Date(), dow=now.getDay(), pad=n=>String(n).padStart(2,'0'), toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), today=toISO(now), key='pupfit_workout_sessions_v2';
 
+$('split').value=five?'five':'classic';
+$('applySplit').onclick=()=>{
+ localStorage.setItem('pupfit_split_v1',JSON.stringify($('split').value));
+ location.reload();
+};
+$('weeklyGuide').hidden=!five;
+if(five){
+ $('checkDays').textContent='Monday · Wednesday · Friday · Glutes and thighs';
+ $('checkNote').textContent='Stop for pain. Review strength and recovery every four weeks.';
+ $('weekList').innerHTML=Object.values(plans).map((p,i)=>
+   '<details><summary>'+['Mon','Tue','Wed','Thu','Fri'][i]+' · '+p.name.split(' • ')[1]+'</summary><p>'+p.note+'</p>'+
+   p.ex.map(([name,n,min,max])=>'<div class="lift"><span>'+name+'</span><b>'+n+' × '+min+'–'+max+'</b></div>').join('')+'</details>'
+ ).join('');
+}
 $('date').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 $('date').onclick=()=>{selectedDate=today;calCursor=new Date(now.getFullYear(),now.getMonth(),1);show('calendarSec')};
 const id=()=>today+'|'+dow, plan=()=>effectivePlan(today), egym=n=>/^EGYM /.test(n)||n==='Biceps Curl Machine'||n==='Cable Curl', isRun=n=>/Treadmill Intervals/.test(n);
@@ -165,7 +202,7 @@ function save(){
 }
 function scheduledPlan(date){const d=new Date(date+'T12:00:00').getDay();return running.strength?running.strength(date,plans,running.read(),runLog().filter(x=>x.date===running.shift(date,-1)).reduce((a,x)=>a+(Number(x.miles)||0),0)):plans[d]||null}
 function weekState(){const W=window.PUPFIT_WEEK;if(!W)return null;const rest={};for(let i=0;i<7;i++){const d=W.shift(W.monday(today),i);if(localStorage.getItem('pupfit_moved_'+d))rest[d]=true}return W.build({date:today,plans,sessions,scheduled:scheduledPlan,enabled:adaptiveRead(W.KEY).enabled!==false,hybrid:hybridOn(),restDays:rest,recovery:adaptiveRead('pupfit_adaptive_recovery_v1')})}
-function baseEffectivePlan(date){const W=window.PUPFIT_WEEK;if(!W||W.monday(date)!==W.monday(today)||date<today)return scheduledPlan(date);return weekState()?.map[date]?.plan||null}
+function baseEffectivePlan(date){const W=window.PUPFIT_WEEK;if(five||!W||W.monday(date)!==W.monday(today)||date<today)return scheduledPlan(date);return weekState()?.map[date]?.plan||null}
 function personalConfig(){const C=window.PUPFIT_PERSONAL;return C?C.config(adaptiveRead(C.KEY)):{mode:'balanced',minutes:60}}
 function trainingReview(date){
  const start=toISO(new Date(new Date(date+'T12:00:00').getTime()-13*864e5));
@@ -186,8 +223,8 @@ function effectivePlan(date){const p=baseEffectivePlan(date),C=window.PUPFIT_PER
  if(lowerDays.size>=2)next={...next,name:'🌸 Optional hip isolation',note:'Easy technique only: leave at least 4 reps in reserve. Skip before Sunday running if legs feel tired. No catch-up sets.',ex:[['Booty Builder Hip Abduction',1,15,20,'small'],['Hip Adduction Machine',1,12,20,'small']]};
  }if(date===today&&next&&cfg.mode==='shape'&&trainingReview(date).light){next={...next,note:next.note+' Recovery trend: lighter working sets today; leave at least 3 reps in reserve.',ex:next.ex.map(e=>[e[0],Math.max(1,Math.ceil(e[1]*.6)),...e.slice(2)])};}return preferredPlan(next)}
 function makeEx(d){return{name:d[0],base:d[0],setsTarget:d[1],min:d[2],max:d[3],size:d[4],effort:null,skipped:false,setData:Array.from({length:d[1]},()=>({weight:'',outWeight:'',returnWeight:'',reps:'',done:false}))}}
-function recentMissed(){const out=[];for(let b=1;b<=7;b++){const d=new Date(now);d.setDate(d.getDate()-b);const iso=toISO(d),sd=d.getDay();if(sd===0||sd===5||sd===6||!plans[sd])continue;if(Object.values(sessions).find(x=>x&&x.date===iso))continue;out.push({iso,sd,plan:plans[sd]})}return out}
-function isMissedDay(iso,sd){return iso<today&&sd!==0&&sd!==5&&sd!==6&&!!plans[sd]&&!localStorage.getItem('pupfit_moved_'+iso)&&adaptive.recovery(adaptiveRead('pupfit_adaptive_recovery_v1'),iso).level!=='rest'&&!Object.values(sessions).find(x=>x&&x.date===iso)}
+function recentMissed(){const out=[];for(let b=1;b<=7;b++){const d=new Date(now);d.setDate(d.getDate()-b);const iso=toISO(d),sd=d.getDay();if(sd===0||optionalDay(sd)||!plans[sd])continue;if(Object.values(sessions).find(x=>x&&x.date===iso))continue;out.push({iso,sd,plan:plans[sd]})}return out}
+function isMissedDay(iso,sd){return iso<today&&sd!==0&&!optionalDay(sd)&&!!plans[sd]&&!localStorage.getItem('pupfit_moved_'+iso)&&adaptive.recovery(adaptiveRead('pupfit_adaptive_recovery_v1'),iso).level!=='rest'&&!Object.values(sessions).find(x=>x&&x.date===iso)}
 const adaptive=window.PUPFIT_ADAPTIVE;
 function adaptiveRead(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}}
 function recoveryToday(){return adaptive.recovery(adaptiveRead('pupfit_adaptive_recovery_v1'),today)}
@@ -208,7 +245,7 @@ function session(){
  const state=recoveryToday();const rx=d=>[d[0],adaptive.sets(d,sessions,today,state,intro),d[2],d[3],d[4]];
  if(!s){s=sessions[id()]={id:id(),date:today,dow,name:p.name,note:p.note,status:'in_progress',exercises:p.ex.map(d=>makeEx(rx(d)))};return s}
  if(s.date!==today||!Array.isArray(s.exercises))return s;
- if(s.status==='complete')return s; // Completed workouts are immutable during automatic plan reconciliation.
+ if(s.status==='complete'||(window.PUPFIT_WEEK.touched(s)&&s.name!==p.name&&Object.values(five?window.PUPFIT_PLANS:window.PUPFIT_FIVE).some(day=>day.name===s.name)))return s; // Completed workouts are immutable during automatic plan reconciliation.
  const touched=e=>!!(e.busySwap||e.extraAdded||e.skipped||e.effort!=null||e.run?.done||(e.setData||[]).some(x=>x.done||[x.weight,x.outWeight,x.returnWeight,x.reps].some(v=>v!==undefined&&v!==null&&v!=='')));
  const hasLogs=s.exercises.some(touched);
  const old=s.exercises, used=new Set(), next=[];
@@ -311,7 +348,7 @@ document.querySelectorAll('[data-action="export"]').forEach(b=>b.onclick=exportB
 function completeAll(s){if(!s||!s.exercises)return false;if(s.exercises.some(e=>!completed(e))){alert('Log real reps for each completed set. No invented workout data.');return false}syncSessionStatus(s);return true}
 function hybridOn(){return running.read?.().enabled===true}
 function runLabel(g){return g?g.title+(g.miles?' · up to '+g.miles+' mi':g.minutes?' · '+g.minutes+' min':''):''}
-const optionalDay=d=>d===5||d===6;
+const optionalDay=d=>(!five&&d===5)||d===6;
 function safeText(value){
  return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 }
@@ -353,7 +390,7 @@ function focusRow(e,i){
 function checkIns(){
  const W=window.PUPFIT_WEEK, monday=W.monday(today), start=W.shift(monday,-21);
  const slots=Array.from({length:4},(_,i)=>W.shift(start,i*7));
- const preferred=preferredPlan(plans[2]).ex.slice(0,2);
+ const preferred=preferredPlan(plans[five?1:2]).ex.slice(0,2);
  const sessionsByLift=preferred.map(([name])=>{
    const byWeek=slots.map(()=>[]);
    for(const s of allSessions().reverse()){
@@ -421,6 +458,7 @@ function renderLiftCard(s){
 
  const hint=finished?'You’re done for today.':light?'Keep it light or rest. Stop if anything hurts.':
    optional?'Light technique only. Rest is equally good.':
+   five?safeText(s.note||'Leave 2–3 clean reps in reserve.'):
    dow===2?'Warm up, then leave 2–3 good reps in the tank.':
    dow===4?'Keep it moderate. Finish with 3 reps left.':
    'Upper body and core. Leave 2–3 good reps in the tank.';
@@ -477,12 +515,15 @@ function renderToday(){
  renderCheck();
  adjustWorkout();
  $('move1').hidden=!!moved||!p||state.level==='rest'||optionalDay(dow)||window.PUPFIT_WEEK.touched(sessions[id()]);
- $('adjustOptions').hidden=!!moved||state.level==='rest'||dow===0||sessions[id()]?.status==='complete';
+ $('adjustOptions').hidden=!!moved||state.level==='rest'||dow===0||(five&&dow===6)||sessions[id()]?.status==='complete';
  box.innerHTML='';
  if(moved||state.level==='rest'){
    $('todayCard').innerHTML=`<div class="label">Recovery day</div><h3 class="homeWorkout">Rest today</h3>
      <div class="sub">${state.level==='rest'?safeText(state.message):'Rest day saved. No make-up sets needed.'}</div>`;
    return;
+ }
+ if(five&&dow===6&&!g?.hold){
+   $('todayCard').innerHTML='<div class="label">Saturday · Optional</div><h3>Easy cardio or rest</h3><p>Walk or cycle for 15–25 minutes if you feel fresh.</p>';return;
  }
  if(dow===0){renderSunday(g);return}
  if(!historyReadable){
@@ -721,7 +762,7 @@ function dayInfo(iso,runs){
  const state=adaptive.recovery(adaptiveRead('pupfit_adaptive_recovery_v1'),iso);
  const rest=!!localStorage.getItem('pupfit_moved_'+iso)||state.level==='rest';
  const p=rest||iso<today?null:effectivePlan(iso);
- const logged=runs.filter(r=>r.date===iso),lower=sd===2||sd===4;
+ const logged=runs.filter(r=>r.date===iso),lower=five?[1,3,5].includes(sd):sd===2||sd===4;
  const label=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  let kind='rest',mark='',description='Recovery';
  if(actual||logged.length){
@@ -766,12 +807,12 @@ function showDay(iso){
  }else if(p){
    body+=`<div class="sub">${optionalDay(sd)?'Optional':'Planned'} workout · ${safeText(dayTitle(p.name).title)}</div>`;
    body+=previewExercises(p,iso,state).map((e,i)=>planExercise(e,i,iso!==today)).join('');
- }else if(!logged.length&&!g)body+='<div class="sub">Rest day</div>';
+ }else if(five&&sd===6&&!g?.hold)body+='<p>Optional easy cardio or rest</p>';else if(!logged.length&&!g)body+='<div class="sub">Rest day</div>';
  for(const run of logged){
    const miles=Number(run.miles),mins=Number(run.mins);
    body+=`<div class="exercise">Logged run${miles>0?': '+miles+' mi':''}${mins>0?' · '+mins+' min':''}${miles>0&&mins>0?' · '+pace(miles,mins)+' /mi':''}</div>`;
  }
- if(!logged.length&&g&&sd===0)body+=`<div class="exercise">${safeText(runLabel(g))}<div class="sub">${safeText(g.description)}</div></div>`;
+ if(!logged.length&&g&&(sd===0||g.hold))body+=`<div class="exercise">${safeText(runLabel(g))}<div class="sub">${safeText(g.description)}</div></div>`;
  if(iso===today)body+='<button class="btn secondary" id="openToday">Open workout</button>';
  el.innerHTML=body;
  if(iso===today)$('openToday').onclick=()=>show('workout');

@@ -340,3 +340,203 @@ window.PUPFIT_SWAPS = {
 
 // Beginner options replace, never add to, existing exercise slots.
 for(const [base,names] of Object.entries({"EGYM Leg Press":["Goblet Squat","Supported Step-Up"],"EGYM Leg Curl":["Dumbbell Romanian Deadlift"],"Booty Builder Hip Thrust":["Floor Glute Bridge"],"Booty Builder Hip Abduction":["Side-Lying Leg Raise"],"Ab Crunch Machine":["Dead Bug"]})){window.PUPFIT_SWAPS[base]=[...(window.PUPFIT_SWAPS[base]||[]),...names];}
+
+// The five-day machine split. Keep the original routine available for existing users.
+window.PUPFIT_FIVE = {
+  "1": {
+    "name": "Lower A • Glute strength",
+    "note": "Keep ribs down on thrusts. Pause at the top without arching. Leave 2–3 good reps in reserve.",
+    "ex": [
+      [
+        "Booty Builder Hip Thrust",
+        3,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Press",
+        2,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Curl",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Booty Builder Hip Abduction",
+        2,
+        12,
+        20,
+        "small"
+      ]
+    ],
+    "fiveDay": true
+  },
+  "2": {
+    "name": "Upper A • Upper body + abs",
+    "note": "Keep shoulders relaxed on rows and control the return on crunches.",
+    "ex": [
+      [
+        "EGYM Row",
+        2,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Chest Press",
+        2,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "ISO-Lateral Lat Pulldown",
+        2,
+        8,
+        12,
+        "big"
+      ],
+      [
+        "EGYM Biceps Curl",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Ab Crunch Machine",
+        2,
+        10,
+        15,
+        "small"
+      ]
+    ],
+    "fiveDay": true
+  },
+  "3": {
+    "name": "Lower B • Outer hips + hamstrings",
+    "note": "Lighter day. Keep hips steady on kickbacks. Match both sides and leave 3 reps in reserve.",
+    "ex": [
+      [
+        "Booty Builder Hip Abduction",
+        2,
+        12,
+        20,
+        "small"
+      ],
+      [
+        "EGYM Leg Curl",
+        3,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Glute Kickback Machine",
+        2,
+        12,
+        15,
+        "small"
+      ],
+      [
+        "EGYM Leg Extension",
+        2,
+        10,
+        15,
+        "small"
+      ]
+    ],
+    "fiveDay": true
+  },
+  "4": {
+    "name": "Upper B • Core + easy cardio",
+    "note": "Use rear-delt mode. Finish with 15–20 minutes of easy cycling or treadmill walking if comfortable.",
+    "ex": [
+      [
+        "ISO-Lateral Lat Pulldown",
+        2,
+        8,
+        12,
+        "big"
+      ],
+      [
+        "EGYM Chest Press",
+        2,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "Pec Fly / Rear-Delt Machine",
+        2,
+        12,
+        15,
+        "small"
+      ],
+      [
+        "EGYM Triceps Press",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Ab Crunch Machine",
+        2,
+        10,
+        15,
+        "small"
+      ]
+    ],
+    "fiveDay": true
+  },
+  "5": {
+    "name": "Lower C • Glutes + thighs",
+    "note": "Keep heels planted and hips against the pad on presses. Stop before your pelvis rolls up.",
+    "ex": [
+      [
+        "EGYM Leg Press",
+        3,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "Booty Builder Hip Thrust",
+        2,
+        10,
+        15,
+        "big"
+      ],
+      [
+        "EGYM Leg Extension",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "EGYM Leg Curl",
+        2,
+        10,
+        15,
+        "small"
+      ],
+      [
+        "Standing Calf Raise",
+        2,
+        12,
+        20,
+        "small"
+      ]
+    ],
+    "fiveDay": true
+  }
+};
