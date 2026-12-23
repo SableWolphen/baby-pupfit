@@ -61,7 +61,7 @@ def open_app(browser, url, errors, date, records=None, width=360, preferences=No
     assert page.locator('#todayCard').inner_text()
     assert page.locator('nav button').all_text_contents() == ['Workout', 'Calendar', 'Progress']
     assert page.locator('nav [aria-current="page"]').inner_text() == 'Workout'
-    assert not page.locator('a').count(), 'removed screens must not leak into navigation'
+    assert not page.locator('a:not(.demoLink)').count(), 'removed screens must not leak into navigation'
     return page
 
 
@@ -263,7 +263,7 @@ def keyboard_and_offline(browser, url, errors, server):
     assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
     page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate('caches.keys()') == ['pupfit-v63']
+    assert page.evaluate('caches.keys()') == ['pupfit-v64']
     # Chromium can still send service-worker fetches despite browser offline emulation.
     # This is deliberately the final test: take the origin completely offline.
     server.shutdown()
@@ -279,7 +279,7 @@ def keyboard_and_offline(browser, url, errors, server):
 
 
 def five_day(browser, url, errors):
-    for index, heading in enumerate(['Glute strength', 'Upper body + abs', 'Outer hips + inner thighs',
+    for index, heading in enumerate(['Glute strength', 'Back, arms + abs', 'Outer hips + inner thighs',
                                      'Glutes + thighs', 'Upper body + core', 'Easy cardio or rest', 'Easy run or walk']):
         page = open_app(browser, url, errors, f'2026-12-{7+index:02}', preferences={'pupfit_split_v1': None})
         assert heading in page.locator('#todayCard').inner_text()
@@ -373,7 +373,7 @@ def guides(browser, url, errors):
 
 
 def weight_targets(browser, url, errors):
-    page = open_app(browser, url, errors, '2026-12-10', width=320, preferences={'pupfit_split_v1': None})
+    page = open_app(browser, url, errors, '2026-12-10', width=320, preferences={'pupfit_split_v1': 'machines'})
     page.locator('#start').click()
     assert '20 lb added total' in page.locator('.loadPlan').inner_text()
     page.locator('#applyWeight').click()
@@ -419,6 +419,42 @@ def weight_targets(browser, url, errors):
     page.context.close()
 
 
+def mixed_demos(browser, url, errors):
+    seen = set()
+    for i in range(5):
+        page = open_app(browser, url, errors, f'2026-12-{7+i:02}', width=320, preferences={'pupfit_split_v1': None})
+        assert page.locator('#split').input_value() == 'mixed'
+        assert page.locator('#weekList a.demoLink').count() == 28
+        page.locator('#start').click()
+        for j in range(page.locator('#exerciseJump option').count()):
+            page.locator('#exerciseJump').select_option(str(j))
+            demo = page.locator('#exerciseCard .demoLink')
+            assert demo.is_visible() and demo.get_attribute('target') == '_blank'
+            seen.add(demo.get_attribute('href'))
+            page.locator('.formHelp summary').click()
+            assert page.locator('.formHelp p').first.is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            name = page.locator('#movement').inner_text()
+            if name == 'Dumbbell Romanian Deadlift':
+                assert '10 lb per hand' in page.locator('.loadPlan').inner_text()
+                page.locator('#applyWeight').click()
+                assert page.locator('[data-w="0"]').input_value() == '10'
+            if name in ('Forearm Plank', 'Incline Treadmill Walk'):
+                unit, value = ('sec', '30') if name == 'Forearm Plank' else ('min', '20')
+                assert not page.locator('[data-w]').count()
+                assert value + ' ' + unit in page.locator('.loadPlan').inner_text()
+                page.locator('[data-r="0"]').fill(value)
+                page.locator('[data-d="0"]').click()
+                if page.locator('#restSkip').is_visible():
+                    page.locator('#restSkip').click()
+                page.reload()
+                page.locator(f'[data-homecheck="{j}"]').click()
+                assert page.locator('[data-r="0"]').input_value() == value
+                assert page.locator('[data-d="0"]').get_attribute('aria-pressed') == 'true'
+        page.context.close()
+    assert len(seen) == 26
+
+
 def main():
     errors = []
     handler = partial(QuietHandler, directory=str(ROOT))
@@ -429,6 +465,7 @@ def main():
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=os.environ.get("PUPFIT_CHROMIUM"))
                 try:
+                    mixed_demos(browser, url, errors)
                     history_roundtrip(browser, url, errors, Path(temp))
                     check_ins(browser, url, errors, Path(temp))
                     guides(browser, url, errors)

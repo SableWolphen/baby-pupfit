@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070812"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Baby PupFit</title>
-<link rel="stylesheet" href="workout.css?v=63">
+<link rel="stylesheet" href="workout.css?v=64">
 </head>
 <body>
 <main class="wrap">
@@ -20,8 +20,9 @@
    <div id="todayCard" tabindex="-1" class="card hero"></div>
    <div id="todayExercises"></div>
    <div id="weekStrip" class="card" aria-label="This week"></div>
-   <details class="card guide" id="weeklyGuide"><summary>Weekly plan · 5 gym days</summary>
-<p>Warm up for 5–10 minutes, then try a lighter practice set on your first machine. This guide shows full working sets. Tap a day under This week for your adjusted sets and weight guidance. Your logger starts smaller for the first three sessions and can scale down for recovery.</p><div id="weekList"></div><h3>Weekend · optional</h3><p>Saturday is an easy walk or bike ride for 15–25 minutes. Sunday is a comfortable run or walk for 20–35 minutes. Rest either day if needed.</p>
+   <details class="card guide" id="weeklyGuide"><summary id="guideTitle">Weekly plan · 5 gym days</summary>
+<p id="mixedInstructions" hidden>Open a day and tap Watch demo. Videos open separately online. For offline guidance, use How to do this exercise in your workout. Start light in week 1. Add reps or weight gradually through week 12 and review progress every four weeks.</p>
+<p>Warm up for 5–10 minutes, then try a lighter practice set before your first lift. This guide shows full working sets. Tap a day under This week for your adjusted sets and weight guidance. Start with up to two sets per exercise during your first week on Mixed. Adjusted targets account for recovery.</p><div id="weekList"></div><h3>Weekend · optional</h3><p>Saturday is an easy walk or bike ride for 15–25 minutes. Sunday is a comfortable run or walk for 20–35 minutes. Rest either day if needed.</p>
 <h3>When to add weight</h3><p>Finish each set with 2–3 good reps left. Rest 2–3 minutes after presses and thrusts, 90–120 seconds on smaller movements. When all sets reach the top of the range at one load with good form and two reps left, try the smallest increase next time. Follow EGYM calibration.</p>
 <p>For example, work from 10, 10, 10 to 15, 15, 15 on a 3 × 10–15 movement before increasing the load. Stop for pain. If fatigue persists, reduce sets or rest. Skip missed work.</p>
 <h3>Progress checks</h3><p>Review your lifts every four weeks in Progress. Every two weeks, you can compare waist at the navel, hips at the fullest point and mid-thigh under similar conditions. Strength gains with a stable waist are progress. No deadline for measurements.</p>
@@ -41,7 +42,8 @@
    <details class="card" id="adaptivePanel">
     <summary>Adjust workout</summary>
     <label>Weekly schedule<select id="split">
-      <option value="five">5 days · Legs Mon &amp; Thu, light hips Wed</option>
+      <option value="mixed">Mixed · 12 weeks · Legs Mon &amp; Thu</option>
+      <option value="machines">Machines · Legs Mon &amp; Thu</option>
       <option value="alternating">Alternating · Legs Mon, Wed, Fri</option>
       <option value="classic">Classic · Lower body Tue, Thu</option>
     </select></label>
@@ -144,22 +146,26 @@
 <div id="toast" role="status"></div>
 <script src="check-in.js"></script><script src="plan.js"></script><script src="beginner.js"></script><script src="running-schedule.js"></script><script src="adaptive-coach.js"></script><script src="week-coach.js"></script><script src="personal-coach.js"></script><script>
 (()=>{'use strict';
-const {plans,classic,alternating}=window.PUPFIT_SCHEDULE(localStorage);
+const {plans,classic,alternating,mixed}=window.PUPFIT_SCHEDULE(localStorage);
 const five=!classic,shape=five&&!alternating;
-const $=id=>document.getElementById(id),swaps=five?Object.fromEntries(Object.entries(window.PUPFIT_SWAPS).map(([k,v])=>[k,v.filter(n=>!window.PUPFIT_BEGINNER?.get(n))])):window.PUPFIT_SWAPS||{},running=window.PUPFIT_RUNNING||{}, now=new Date(), dow=now.getDay(), pad=n=>String(n).padStart(2,'0'), toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), today=toISO(now), key='pupfit_workout_sessions_v2';
+const $=id=>document.getElementById(id),swaps=mixed?window.PUPFIT_MIXED_SWAPS:five?Object.fromEntries(Object.entries(window.PUPFIT_SWAPS).map(([k,v])=>[k,v.filter(n=>!window.PUPFIT_BEGINNER?.get(n))])):window.PUPFIT_SWAPS||{},running=window.PUPFIT_RUNNING||{}, now=new Date(), dow=now.getDay(), pad=n=>String(n).padStart(2,'0'), toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), today=toISO(now), key='pupfit_workout_sessions_v2';
 
-$('split').value=shape?'five':five?'alternating':'classic';
+$('split').value=mixed?'mixed':shape?'machines':five?'alternating':'classic';
 $('applySplit').onclick=()=>{
  localStorage.setItem('pupfit_split_v1',JSON.stringify($('split').value));
  location.reload();
 };
 $('weeklyGuide').hidden=!five;
 if(five){
+ if(mixed){
+   $('guideTitle').textContent='12-week mixed plan · Videos';
+   $('mixedInstructions').hidden=false;
+ }
  $('checkDays').textContent=shape?'Monday & Thursday · Glutes and thighs':'Monday · Wednesday · Friday · Glutes and thighs';
  $('checkNote').textContent='Stop for pain. Review strength and recovery every four weeks.';
  $('weekList').innerHTML=Object.values(plans).map((p,i)=>
    '<details><summary>'+['Mon','Tue','Wed','Thu','Fri'][i]+' · '+p.name.split(' • ')[1]+'</summary><p>'+p.note+'</p>'+
-   p.ex.map(([name,n,min,max])=>'<div class="lift"><span>'+name+sideCue({name})+'</span><b>'+n+' × '+min+'–'+max+'</b></div>').join('')+'</details>'
+   p.ex.map(([name,n,min,max])=>'<div class="lift"><span>'+name+videoLink(name,true)+'</span><b>'+n+' × '+repRange({name,min,max})+'</b></div>').join('')+'</details>'
  ).join('');
 }
 $('date').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
@@ -270,7 +276,13 @@ function renderAdaptive(){
  const r=adaptiveRead('pupfit_adaptive_recovery_v1');r[today]=$('adPain').checked?{...r[today],pain:true}:{sleep:Number(values[0]),fatigue:Number(values[1]),sore:Number(values[2]),pain:false};localStorage.setItem('pupfit_adaptive_recovery_v1',JSON.stringify(r));show("workout");
  };
 }
-function introVolume(){
+function mixedWeek(day=today){
+ const first=Object.values(sessions).filter(s=>s?.date<=day&&s.name?.includes('· Mixed')&&
+   s.exercises?.some(e=>!e.skipped&&loggedSets(e).length)).map(s=>s.date).sort()[0];
+ return first?1+Math.floor((Date.parse(day)-Date.parse(first))/604800000):1;
+}
+function introVolume(day=today){
+ if(mixed&&mixedWeek(day)===1)return true;
  return Object.values(sessions).filter(x=>x?.date<today&&['complete','partial'].includes(x.status)&&
    x.exercises?.some(e=>!e.skipped&&!isRun(e.name)&&loggedSets(e).length)).length<3;
 }
@@ -280,7 +292,8 @@ function session(){
  const state=recoveryToday();const rx=d=>[d[0],adaptive.sets(d,sessions,today,state,intro),d[2],d[3],d[4]];
  if(!s){s=sessions[id()]={id:id(),date:today,dow,name:p.name,note:p.note,technique:!!p.technique,status:'in_progress',exercises:p.ex.map(d=>makeEx(rx(d)))};return s}
  if(s.date!==today||!Array.isArray(s.exercises))return s;
- if(s.status==='complete'||(window.PUPFIT_WEEK.touched(s)&&s.name!==p.name&&[window.PUPFIT_PLANS,window.PUPFIT_FIVE,window.PUPFIT_SHAPE].some(group=>Object.values(group||{}).some(day=>day.name===s.name))))return s; // Completed workouts are immutable during automatic plan reconciliation.
+ if(s.name!==p.name&&s.exercises.some(e=>e.busySwap||e.extraAdded||e.setData?.some(r=>[r.weight,r.outWeight,r.returnWeight].some(v=>v===0||v==='0'))))return s;
+ if(s.status==='complete'||(window.PUPFIT_WEEK.touched(s)&&s.name!==p.name&&[window.PUPFIT_PLANS,window.PUPFIT_FIVE,window.PUPFIT_SHAPE,window.PUPFIT_MIXED].some(group=>Object.values(group||{}).some(day=>day.name===s.name))))return s; // Completed workouts are immutable during automatic plan reconciliation.
  const touched=e=>!!(e.busySwap||e.extraAdded||e.skipped||e.effort!=null||e.run?.done||(e.setData||[]).some(x=>x.done||[x.weight,x.outWeight,x.returnWeight,x.reps].some(v=>v!==undefined&&v!==null&&v!=='')));
  const hasLogs=s.exercises.some(touched);
  const old=s.exercises, used=new Set(), next=[];
@@ -338,7 +351,26 @@ const stackAlternatives={
  'EGYM Leg Press':50,'EGYM Leg Curl':20,'EGYM Leg Extension':20,'EGYM Row':20,
  'EGYM Chest Press':15,'EGYM Biceps Curl':10,'EGYM Triceps Press':15
 };
+function move(name){return Object.hasOwn(window.PUPFIT_MOVES,name)?window.PUPFIT_MOVES[name]:null}
+function kind(name){return move(name)?.[3]||''}
+function units(name){return ['sec','min'].includes(kind(name))?kind(name):'reps'}
+function repRange(e){
+ return e.min+(e.min===e.max?'':'–'+e.max)+' '+units(e.name)+sideCue(e);
+}
+function videoLink(name,compact=false){
+ const url=window.PUPFIT_DEMO(name);
+ if(!url)return '';
+ return '<a class="demoLink'+(compact?' shortDemo':'')+'" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="Watch '+safeText(name)+' demo in a new tab"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> '+(compact?'Watch demo':'Watch demo video')+'</a>';
+}
 function firstTry(name,light){
+ const item=move(name);
+ if((mixed||kind(name)==="hand"||kind(name)==="side")&&item&&item[2]!=null){
+   const weight=light&&item[2]>10?Math.floor(item[2]/10)*5:item[2],unit=kind(name);
+   const detail=unit==='hand'?'Use one dumbbell in each hand. Log the weight of one. ':
+    unit==='plates'?(weight?'If there are two loading arms, use '+weight/2+' lb per side. ':'The empty sled already has resistance. '):
+    unit==='side'?'Do both legs, then log the reps for one leg. ':'Use the listed stack setting or go lighter. ';
+   return {weight,detail,load:weight+' lb'+(unit==='hand'?' per hand':mixed&&unit==='plates'?' added total':unit==='side'?' per leg':'')};
+ }
  const entries=[
    [/^Booty Builder Hip Thrust$/i,20,10,'added'],
    [/^ISO-Lateral Lat Pulldown$/i,10,5,'added'],
@@ -375,13 +407,18 @@ function prescription(e,day=today){
    return {load:labels.join(' / ')||'EGYM calibrated',action:here?'This session':last?'Last logged':'Follow EGYM',
      text:'Use the resistance and reps on the EGYM screen. Log both readings in lb when shown. Earlier readings are for comparison only.'+fallback};
  }
- const beginner=window.PUPFIT_BEGINNER?.get(e.name);
+ const unit=kind(e.name);
+ if(unit==='body'||unit==='sec'||unit==='min')return {
+   load:unit==='min'?'Easy pace':'Bodyweight',action:unit==='min'?'Walk':unit==='sec'?'Hold':'Bodyweight',
+   text:unit==='min'?'Log whole minutes walked. Shorten the walk if needed.':unit==='sec'?'Log seconds per hold. Rest before your form slips.':
+     'Use a controlled range. '+(sideCue(e)?'Complete both sides and log reps for one side. ':'')+(practice?'Leave four reps in reserve.':'Leave 2–3 reps in reserve.')};
+ const beginner=(mixed||kind(e.name)==="hand")&&move(e.name)?null:window.PUPFIT_BEGINNER?.get(e.name);
  if(beginner&&/Bodyweight/i.test(beginner.load))return{load:'Bodyweight',action:'Learn technique',text:beginner.load+' Log reps only.'};
- if(/assisted pull-up/i.test(e.name))return {load:'Use assistance',action:'Assisted machine',text:'More assistance makes this easier. Ask staff to help you find a setting that leaves 2–3 clean reps.'};
+ if(/assisted pull-up/i.test(e.name))return {load:'Use assistance',action:'Assisted machine',text:'More assistance makes this easier. Log pounds of assistance. Choose a setting that leaves 2–3 clean reps and ask staff for help if unsure.'};
  const {step,trial}=loadSettings(e,practice);
  const cue=reserve===2?'Leave 2–3 clean reps in reserve.':'Leave at least '+reserve+' clean reps in reserve.';
  const target=(weight,action,text)=>({
-   weight,load:weight==null?'Try a lighter machine':weight+' lb',action,step,
+   weight,load:weight==null?'Try a lighter machine':weight+' lb'+(unit==='hand'?' per hand':mixed&&unit==='plates'?' added total':unit==='side'?' per leg':''),action,step,
    text:weight==null?'Use a lighter option or skip this movement. Ask staff if the minimum is too heavy.':
      text+' '+cue+(step?'':' If unavailable, choose the next lower setting.')
  });
@@ -420,7 +457,7 @@ function prescription(e,day=today){
  if(beginner)return {load:'Start light',action:'Learn technique',text:beginner.load+' Leave 3–4 clean reps in reserve.'};
  const first=firstTry(e.name,light);
  if(first)return {weight:first.weight,load:first.load,action:practice?'Technique':'First try',step,setup:true,
-   text:(first.weight?'Warm up at the lowest pin or with no added plates. Only try this weight if that feels easy. ':'')+
+   text:(unit==='hand'?'Practise unloaded. Try this weight only if comfortable. ':first.weight?'Warm up at the lowest pin or with no added plates. Only try this weight if that feels easy. ':'')+
      first.detail+cue+' Go lighter if needed. Stop if it hurts.'};
  const start='Lowest pin or 0 lb added';
  return {load:start,action:practice?'Technique':'Calibrate today',step,setup:true,
@@ -443,13 +480,13 @@ function loadPanel(e,rx){
  return `<div class="loadPlan" aria-live="polite">
    <div class="trainingHead"><span class="label">${safeText(label)}</span><span class="tiny">Set ${done+1} of ${e.setsTarget}</span></div>
    <div class="loadValue">${safeText(main)}</div>
-   <b>${safeText(setTarget(e))} · Rest ${restSeconds(e.size)} sec</b>
+   <b>${safeText(setTarget(e))}${kind(e.name)==='min'?'':' · Rest '+restSeconds(e.size)+' sec'}</b>
    <p class="sub">${safeText(rx.text)}</p>
-   ${rx.weight!=null?'<button id="applyWeight" class="btn secondary">Use '+rx.weight+' lb for next set</button>':''}
+   ${rx.weight!=null?'<button id="applyWeight" class="btn secondary">Use '+rx.weight+' lb'+(kind(e.name)==='hand'?' each':'')+' for next set</button>':''}
  </div>
- ${manual?`<details class="loadSetup"${rx.setup?' open':''}>
-   <summary>${canTry?'Find my working weight':'Machine weight increment'}</summary>
-   ${canTry?`<p class="sub">Use a practice set or a recent set on this same machine. On plate machines, count total added pounds on both sides. This won’t log a set.</p>
+ ${manual?`<details class="loadSetup"${rx.setup&&(!mixed||rx.weight==null)?' open':''}>
+   <summary>${canTry?'Find my working weight':'Weight increment'}</summary>
+   ${canTry?`<p class="sub">Use a practice set for this exercise. ${kind(e.name)==='hand'?'Enter pounds per hand and the jump per dumbbell.':'On plate machines, enter total added pounds on both sides.'} This won’t log a set.</p>
    <div class="trialRow"><label>Weight (lb)<input id="trialWeight" type="number" min="0" max="2000" step="any" inputmode="decimal"></label>
    <label>Clean reps<input id="trialReps" type="number" min="1" max="100" inputmode="numeric"></label></div>
    <label>How many more could you do?<select id="trialRir"><option value="">Choose reps left</option><option value="0">0–1 left</option><option value="2">2 left</option><option value="3">3 left</option><option value="4">4 or more left</option></select></label>`:''}
@@ -461,7 +498,7 @@ function loadPanel(e,rx){
 function savedExerciseText(e){
  return loggedSets(e).filter(r=>!r.extra).map(r=>{
    const weight=egym(e.name)?[r.outWeight,r.returnWeight].map(v=>v||'–').join('/'):r.weight;
-   return (weight!=null&&weight!==''?weight+' lb × ':'')+r.reps+' reps';
+   return (weight!=null&&weight!==''?weight+(kind(e.name)==='hand'?' lb each':kind(e.name)==='assist'?' lb assistance':' lb')+' × ':'')+r.reps+' '+units(e.name);
  }).join(' · ');
 }
 function wireLoadPanel(s,e,rx){
@@ -544,9 +581,9 @@ function dayTitle(name){
  const parts=String(name||'Workout').replace(/^[💪🍑🌿🌸]\s*/u,'').split(' • ');
  return parts.length===2?{code:parts[0],title:parts[1]}:{code:'',title:parts[0]};
 }
-function sideCue(e){return /kickback/i.test(e.name)?' per leg':''}
+function sideCue(e){return /kickback|bulgarian|standing cable hip abduction/i.test(e.name)?' per leg':e.name==='Dead Bug'?' per side':''}
 function setTarget(e){
- return e.setsTarget+(e.setsTarget===1?' set':' sets')+' × '+e.min+'–'+e.max+' reps'+sideCue(e);
+ return e.setsTarget+(e.setsTarget===1?' set':' sets')+' × '+repRange(e);
 }
 function exerciseCue(e,day=today){
  if(isRun(e.name))return 'Follow the running guide';
@@ -557,8 +594,8 @@ function loggedSets(e){
 }
 function savedExercise(e,upcoming=false){
  const rows=loggedSets(e).map(r=>{
-   const load=r.outWeight||r.returnWeight?[r.outWeight&&r.outWeight+' out',r.returnWeight&&r.returnWeight+' return'].filter(Boolean).join(' / '):r.weight?r.weight+' lb':'';
-   return (load?load+' × ':'')+r.reps+' reps'+(r.extra?' (extra)':'');
+   const load=r.outWeight||r.returnWeight?[r.outWeight&&r.outWeight+' out',r.returnWeight&&r.returnWeight+' return'].filter(Boolean).join(' / '):r.weight!==''&&r.weight!=null?r.weight+(kind(e.name)==='hand'?' lb each':kind(e.name)==='assist'?' lb assistance':' lb'):'';
+   return (load?load+' × ':'')+r.reps+' '+units(e.name)+(r.extra?' (extra)':'');
  });
  const planned=upcoming===true&&!completed(e)?'<div class="delta">'+safeText(setTarget(e)+' · '+exerciseCue(e))+'</div>':'';
  const text=e.skipped&&!rows.length?'Skipped':e.run?.done?'Run logged':rows.join(' · ')||(planned?'':'No sets logged');
@@ -566,7 +603,7 @@ function savedExercise(e,upcoming=false){
 }
 function focusRow(e,i){
  const logged=loggedSets(e).filter(r=>!r.extra).length;
- const target=logged?`Set ${logged+1} of ${e.setsTarget} · ${e.min}–${e.max} reps${sideCue(e)}`:setTarget(e);
+ const target=logged?`Set ${logged+1} of ${e.setsTarget} · ${repRange(e)}`:setTarget(e);
  return `<li><span class="stepLabel">${i?'Then':'Next'}</span>
    <div><b>${safeText(exerciseDisplayName(e.name))}</b>
    <div class="sub">${isRun(e.name)?'':safeText(target)+' · '}${safeText(exerciseCue(e))}</div></div></li>`;
@@ -577,7 +614,9 @@ function checkIns(){
  const W=window.PUPFIT_WEEK, monday=W.monday(today), start=W.shift(monday,-21);
  const slots=Array.from({length:4},(_,i)=>W.shift(start,i*7));
  const preferred=preferredPlan(plans[five?1:2]).ex.slice(0,2);
- if(shape){
+ if(mixed){
+   for(const d of [plans[1].ex[2],plans[4].ex[0],plans[4].ex[3]])preferred.push(d);
+ }else if(shape){
    const thursday=preferredPlan(plans[4]).ex;
    for(const item of [thursday[1],thursday[3],preferredPlan(plans[1]).ex[3]]){
      if(!preferred.some(([name])=>name===item[0]))preferred.push(item);
@@ -713,7 +752,7 @@ function renderWeekStrip(){
    const label=logged?'Logged':rest?'Rest':sd===0?'Run':optionalDay(sd)?'Easy':!p?'Rest':p.technique?'Hips':/lower/i.test(p.name)?'Legs':'Upper';
    return '<button data-week="'+date+'" '+(date===today?'aria-current="date" ':'')+'aria-label="'+day+' '+shortDate(date)+' · '+label+'"><span>'+day+'</span><b>'+(logged?(record&&record.status!=='complete'?'◐':'✓'):label)+'</b></button>';
  });
- $('weekStrip').innerHTML='<div class="trainingHead"><b>This week</b><span class="tiny">'+(shape?'Glutes, thighs &amp; core':five?'Alternating':'Classic')+'</span></div><div class="weekTiles">'+tiles.join('')+'</div>';
+ $('weekStrip').innerHTML='<div class="trainingHead"><b>This week</b><span class="tiny">'+(mixed?(mixedWeek()>12?'12 weeks · Review':'Mixed · Week '+mixedWeek()+' of 12'):shape?'Glutes, thighs &amp; core':five?'Alternating':'Classic')+'</span></div><div class="weekTiles">'+tiles.join('')+'</div>';
  $('weekStrip').onclick=event=>{
    const d=event.target.closest('[data-week]')?.dataset.week;
    if(d){selectedDate=d;calCursor=new Date(d+'T12:00:00');calCursor.setDate(1);show('calendarSec')}
@@ -766,8 +805,10 @@ function renderToday(){
 }
 function addExtraSet(s,e){if(!s||!e||s.status==='complete'||isRun(e.name))return;const rows=e.setData||[];if(rows.length>=30)return alert("Maximum 30 logged sets per exercise.");const last=rows[rows.length-1]||{};e.setData=rows;e.extraAdded=true;s.extraEdited=true;e.skipped=false;rows.push({weight:last.weight??"",outWeight:last.outWeight??"",returnWeight:last.returnWeight??"",reps:"",done:false,extra:true});s.status='partial';delete s.completedAt;save();renderWorkout();}
 function adjustLoggedReps(s,e,i,delta){if(s?.status==='complete')return;const row=e?.setData?.[i];if(!row)return;const n=Math.max(0,Math.min(999,(Number(row.reps)||0)+delta));row.reps=n||"";if(!n)row.done=false;s.extraEdited=true;e.extraAdded=true;syncSessionStatus(s);renderWorkout();}
-function exerciseDisplayName(name){if(/hip abduction/i.test(name))return 'Outer Glutes – Push Legs Out';if(/hip adduction/i.test(name))return 'Inner Thighs – Squeeze Legs In';return name}
+function exerciseDisplayName(name){if((mixed&&move(name))||kind(name)==='side')return name;if(/hip abduction/i.test(name))return 'Outer Glutes – Push Legs Out';if(/hip adduction/i.test(name))return 'Inner Thighs – Squeeze Legs In';return name}
 function exerciseMachineGuide(name){
+ const item=move(name);
+ if(item&&(mixed||["hand","side","sec","min","body","assist"].includes(kind(name))))return '<details class="machineTechnique formHelp"><summary>How to do this exercise</summary><p class="sub">'+safeText(item[1])+'</p><p class="tiny">Video needs internet. Equipment varies. Check the setup before adding weight and stop for pain.</p></details>';
  const beginner=window.PUPFIT_BEGINNER?.guide(name);if(beginner)return beginner;
  const entries=[[/calf/i,"Calves","Balls of feet on the designated support, heels free if machine permits.","Raise heels, pause, then lower slowly.","Do not bounce or force a stretch.","↑ Heels rise"],
 [/leg press/i,"Glutes and thighs","Feet shoulder-width to slightly wider, a little higher if comfortable. Toes slightly outward.","Lower until just before pelvis lifts; press through the whole foot. Knees track toes.","No extreme stance, heel lift or hard knee lockout.","Feet: slightly high and wide"],
@@ -822,17 +863,18 @@ function renderWorkout(){
  }
  if(isRun(e.name)){e.run=e.run||{minutes:20,workSpeed:'',easySpeed:'',effort:'',done:false};$('exerciseCard').innerHTML='<div class="pager"><button id="prev" class="btn ghost">‹</button><div><div class="label">RUN '+(wi+1)+' / '+s.exercises.length+'</div><div class="title">🏃 Treadmill Intervals</div><span class="pill">20 minutes</span><span class="pill">Protect Thursday legs</span></div><button id="next" class="btn ghost">›</button></div><div class="smart"><div class="label">TODAY’S RUN</div><div class="title">5 min easy → 6 × (1 min fast + 1 min easy) → 3 min easy</div><div class="coach"><div class="sub">Fast = comfortably hard, controlled—not a sprint. Stop with something left so this improves running without stealing recovery from glute/thigh training.</div></div></div><div class="card"><div class="label">LOG THIS RUN</div><div class="set" style="grid-template-columns:1fr 1fr"><input id="fastSpeed" type="number" step=".1" placeholder="Fast mph" value="' +safeText(e.run.workSpeed||'')+'"><input id="easySpeed" type="number" step=".1" placeholder="Easy mph" value="' +safeText(e.run.easySpeed||'')+'"></div><div class="set" style="grid-template-columns:1fr 1fr"><input id="runEffort" type="number" min="1" max="10" placeholder="Effort 1–10" value="' +safeText(e.run.effort||'')+'"><button id="runDoneBtn" class="'+(e.run.done?'done':'')+'">'+(e.run.done?'✓ Done':'Mark done')+'</button></div></div>';const go=n=>{wi=(wi+n+s.exercises.length)%s.exercises.length;renderWorkout()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('fastSpeed').oninput=x=>{e.run.workSpeed=x.target.value;save()};$('easySpeed').oninput=x=>{e.run.easySpeed=x.target.value;save()};$('runEffort').oninput=x=>{e.run.effort=x.target.value;save()};$('runDoneBtn').onclick=()=>{e.run.done=!e.run.done;syncSessionStatus(s);renderWorkout();};return}
  const smart=egym(e.name),rx=prescription(e),title=safeText(exerciseDisplayName(e.name));
- const fields=smart?[['out','Out', 'outWeight'],['ret','Return','returnWeight']]:[['w','Weight (lb)','weight']];
- fields.push(['r','Reps','reps']);
+ const unit=kind(e.name),measure=units(e.name),timed=measure!=='reps',noLoad=timed||unit==='body';
+ const fields=noLoad?[]:smart?[['out','Out', 'outWeight'],['ret','Return','returnWeight']]:[['w',unit==='hand'?'Lb per hand':unit==='assist'?'Assist (lb)':'Weight (lb)','weight']];
+ fields.push(['r',measure==='sec'?'Seconds':measure==='min'?'Minutes':'Reps','reps']);
  const inputs=(row,i)=>fields.map(([id,label,key])=>`<input type="number" inputmode="${key==='reps'?'numeric':'decimal'}" min="${key==='reps'?1:0}"
    step="${key==='reps'?1:'any'}" data-${id}="${i}" value="${safeText(row[key]??'')}" aria-label="${label}, set ${i+1}">`).join('');
- const sets=`<div class="sets ${smart?'smartSets':''}"><div class="sethead"><span>Set</span>${fields.map(([,label])=>'<span>'+label+'</span>').join('')}<span>Done</span></div>
+ const sets=`<div class="sets ${noLoad?'bodySets':smart?'smartSets':''}"><div class="sethead"><span>Set</span>${fields.map(([,label])=>'<span>'+label+'</span>').join('')}<span>Done</span></div>
    ${(e.setData||[]).map((r,i)=>`<div class="set">
     <b>${i+1}</b>${inputs(r,i)}
     <button data-d="${i}" aria-label="Set ${i+1} done" aria-pressed="${!!r.done}" class="${r.done?'done':''}">${r.done?'✓':'○'}</button>
-    <div class="repAdjust"><span>Adjust reps</span>
-     <button data-repminus="${i}" aria-label="Subtract one rep from set ${i+1}">−</button>
-     <button data-repplus="${i}" aria-label="Add one rep to set ${i+1}">+1 rep</button>
+    <div class="repAdjust"><span>Adjust ${measure}</span>
+     <button data-repminus="${i}" aria-label="Subtract one ${timed?measure:"rep"} from set ${i+1}">−</button>
+     <button data-repplus="${i}" aria-label="Add one ${timed?measure:"rep"} to set ${i+1}">+1 ${timed?measure:"rep"}</button>
     </div></div>`).join('')}</div>`;
  const options=busyOptions(s,e);
  $('exerciseCard').innerHTML=`<div class="pager">
@@ -841,21 +883,22 @@ function renderWorkout(){
     <h3 tabindex="-1" id="movement">${title}</h3>
     </div>
    <button id="next" aria-label="Next exercise">›</button></div>
+   ${videoLink(e.name)}
    ${loadPanel(e,rx)}
    ${exerciseMachineGuide(e.name)}
    ${sets}
-   <button id="extraSet" class="btn ghost">Log an extra set</button>
-   <div class="effort"><b>How many clean reps were left?</b>
+   <button id="extraSet" class="btn ghost" ${unit==="min"?"hidden":""}>Log an extra set</button>
+   <div class="effort" ${timed?"hidden":""}><b>How many clean reps were left?</b>
     <p class="sub">Rate your effort before marking the final set done. Stop if it hurts.</p>
     <div class="fields">${[0,2,3].map(n=>`<button data-rir="${n}" aria-pressed="${e.effort===n}">${n===0?'0–1':n===3?'3+':'2'} left</button>`).join('')}</div>
    </div>
-   <details id="busyPanel"><summary>Change machine</summary>
+   <details id="busyPanel"><summary>Change exercise</summary>
     ${options.length?`<label>Available alternative<select id="busyChoice">
     ${options.map(n=>`<option value="${safeText(n)}">${safeText(exerciseDisplayName(n))}</option>`).join('')}</select></label>
     <label><input type="checkbox" id="busyRemember"> Remember for future workouts</label>
     <button id="busyApply" class="btn secondary">Use replacement</button>`:'<p class="sub">No unused replacement. Choose another exercise or skip this one.</p>'}
    </details>
-   <button id="skip" class="btn ghost">${e.skipped?'Undo skip':'Skip machine'}</button>
+   <button id="skip" class="btn ghost">${e.skipped?'Undo skip':'Skip exercise'}</button>
    <button id="nextOpen" class="btn primary">Next exercise →</button>`;
  wireLoadPanel(s,e,rx);
  function go(n){
@@ -872,7 +915,7 @@ function renderWorkout(){
  };
  if(!s.exercises.slice(wi+1).some(ex=>!completed(ex)))$('nextOpen').textContent='Back to workout';
  $('skip').onclick=()=>{
-   if(!e.skipped&&loggedSets(e).length)return toast('This machine has logged sets. End early to keep them.');
+   if(!e.skipped&&loggedSets(e).length)return toast('This exercise has logged sets. End early to keep them.');
    e.skipped=!e.skipped;
    syncSessionStatus(s);
    renderWorkout();
@@ -898,7 +941,7 @@ function renderWorkout(){
  compareBox.append(heading);
  const comparison=document.createElement('div');
  compareBox.append(comparison);
- $('extraSet').before(compareBox);
+ if(!noLoad&&unit!=='assist')$('extraSet').before(compareBox);
 const loadFields=egym(e.name)?[['outWeight','Out / Curl'],['returnWeight','Return']]:[['weight','Weight']];
 const prior=allSessions().filter(h=>!!h.technique===!!s.technique&&h.date<s.date&&['complete','partial'].includes(h.status)).sort((a,b)=>b.date.localeCompare(a.date));
 const compareNode=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!=null)n.textContent=txt;return n};
@@ -938,12 +981,12 @@ if(!e.skipped&&completed.length&&Math.max(...completed)>record)main.append(compa
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
    const i=Number(b.dataset.d),row=e.setData[i];
    if(!row.done&&(!Number.isInteger(Number(row.reps))||Number(row.reps)<=0))
-     return toast('Enter the reps you completed first.');
+     return toast('Enter the '+measure+' you completed first.');
    if(!row.done&&fields.some(([, ,key])=>key!=='reps'&&(!Number.isFinite(Number(row[key]??0))||Number(row[key])<0||Number(row[key])>2000)))return toast('Check your machine weight in pounds.');
    row.done=!row.done;
    e.skipped=false;
    syncSessionStatus(s);
-   if(row.done&&s.status!=='complete')startRest(restSeconds(e.size),e.name);
+   if(row.done&&unit!=='min'&&s.status!=='complete')startRest(restSeconds(e.size),e.name);
    else stopRest();
    renderWorkout();
    if(s.status==='complete')reveal('wTitle');
@@ -1061,7 +1104,7 @@ function hasWorkout(s){
 }
 function previewExercises(p,iso,state){
  if(iso===today&&historyReadable)return session().exercises;
- const intro=introVolume();
+ const intro=introVolume(iso);
  return p.ex.map(e=>makeEx([e[0],adaptive.sets(e,sessions,iso,state,intro),...e.slice(2)]));
 }
 function planExercise(e,i,iso){
@@ -1071,16 +1114,20 @@ function planExercise(e,i,iso){
    <span class="liftNumber">${number}</span><div>
    <b>${safeText(exerciseDisplayName(e.name))}</b>
    <div class="sub">${safeText(setTarget(e))}${label?' · '+safeText(label):''}</div>
-   </div></div>`;
+   ${videoLink(e.name,true)}</div></div>`;
 }
 function topWeight(e){const ws=(e.setData||[]).filter(x=>x.done&&Number(x.weight)>0&&Number(x.reps)>0).map(x=>Number(x.weight));return ws.length?Math.max(...ws):0}
 function prevBest(name,excludeId){let b=0;for(const s of allSessions()){if(s.id===excludeId||!['complete','partial'].includes(s.status))continue;for(const e of s.exercises||[]){if(e.name!==name||e.skipped)continue;const w=topWeight(e);if(w>b)b=w}}return b}
-function detectPRs(s){const out=[];for(const e of s.exercises||[]){if(e.skipped||/^EGYM /.test(e.name||''))continue;const now=topWeight(e);if(!now)continue;const prev=prevBest(e.name,s.id);if(prev>0&&now>prev)out.push({name:e.name,prev,now})}return out}
+function detectPRs(s){const out=[];for(const e of s.exercises||[]){if(e.skipped||/^EGYM /.test(e.name||''))continue;const now=topWeight(e);if(!now||kind(e.name)==='assist')continue;const prev=prevBest(e.name,s.id);if(prev>0&&now>prev)out.push({name:e.name,prev,now})}return out}
 let toastT=null;function toast(m){const t=$('toast');if(!t||!t.classList)return;t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3400)}
+function mixedSwapSpec(name,count){
+ const spec=Object.values(window.PUPFIT_MIXED).flatMap(p=>p.ex).find(d=>d[0]===name);
+ return spec?[name,Math.min(count,spec[1]),...spec.slice(2)]:null;
+}
 function busyOptions(s,e){const base=e.base||e.name,used=new Set(s.exercises.filter(x=>x!==e&&!x.skipped).map(x=>x.name));return [...new Set([base,...(swaps[base]||[])])].filter(n=>n!==e.name&&!used.has(n))}
-function busySwap(s,e,name,remember=false){if(!s||!e||s.status==='complete'||!busyOptions(s,e).includes(name))return false;if((e.setData||[]).some(r=>r.done||Number(r.reps)>0||Number(r.weight)>0||Number(r.outWeight)>0||Number(r.returnWeight)>0)){alert('Keep the logged sets on this machine. Swap only before logging.');return false}const base=e.base||e.name;e.base=base;e.name=name;e.busySwap=true;e.skipped=false;e.effort=null;const beginner=window.PUPFIT_BEGINNER?.spec(name,e.setsTarget);if(beginner){e.setsTarget=beginner[1];e.min=beginner[2];e.max=beginner[3];e.size=beginner[4]}else if(/kickback/i.test(name)){e.min=12;e.max=15;e.size='small'}e.setData=Array.from({length:e.setsTarget},()=>({weight:'',outWeight:'',returnWeight:'',reps:'',done:false}));if(remember){const prefs=adaptiveRead('pupfit_machine_preferences_v1');prefs[base]=name;localStorage.setItem('pupfit_machine_preferences_v1',JSON.stringify(prefs))}save();renderWorkout();return true}
-function preferredPlan(p){if(!p)return p;const prefs=adaptiveRead('pupfit_machine_preferences_v1'),used=new Set(p.ex.map(e=>e[0]));return {...p,ex:p.ex.map(d=>{const n=prefs[d[0]];if(!n||!(swaps[d[0]]||[]).includes(n)||used.has(n))return d;used.add(n);return window.PUPFIT_BEGINNER?.spec(n,d[1])||(/kickback/i.test(n)?[n,d[1],12,15,'small']:[n,...d.slice(1)])})}}
-function cycleSwap(e){if((e.setData||[]).some(r=>r.done||Number(r.reps)>0||Number(r.weight)>0||Number(r.outWeight)>0||Number(r.returnWeight)>0)){alert('This machine has logged reps or weights. Keep its history separate before swapping.');return}const base=e.base||e.name,opts=[base].concat(swaps[base]||[]);e.name=opts[(opts.indexOf(e.name)+1)%opts.length];e.skipped=false;e.effort=null;e.setData=Array.from({length:e.setsTarget},()=>({weight:'',outWeight:'',returnWeight:'',reps:'',done:false}));save();renderWorkout();}
+function busySwap(s,e,name,remember=false){if(!s||!e||s.status==='complete'||!busyOptions(s,e).includes(name))return false;if((e.setData||[]).some(r=>r.done||Number(r.reps)>0||Number(r.weight)>0||Number(r.outWeight)>0||Number(r.returnWeight)>0)){alert('Keep the logged sets on this machine. Swap only before logging.');return false}const base=e.base||e.name;e.base=base;e.name=name;e.busySwap=true;e.skipped=false;e.effort=null;const beginner=mixed?mixedSwapSpec(name,e.setsTarget):window.PUPFIT_BEGINNER?.spec(name,e.setsTarget);if(beginner){e.setsTarget=beginner[1];e.min=beginner[2];e.max=beginner[3];e.size=beginner[4]}else if(/kickback/i.test(name)){e.min=12;e.max=15;e.size='small'}e.setData=Array.from({length:e.setsTarget},()=>({weight:'',outWeight:'',returnWeight:'',reps:'',done:false}));if(remember){const prefs=adaptiveRead('pupfit_machine_preferences_v1');prefs[base]=name;localStorage.setItem('pupfit_machine_preferences_v1',JSON.stringify(prefs))}save();renderWorkout();return true}
+function preferredPlan(p){if(!p)return p;const prefs=adaptiveRead('pupfit_machine_preferences_v1'),used=new Set(p.ex.map(e=>e[0]));return {...p,ex:p.ex.map(d=>{const n=prefs[d[0]];if(!n||!(swaps[d[0]]||[]).includes(n)||used.has(n))return d;used.add(n);return (mixed?mixedSwapSpec(n,d[1]):window.PUPFIT_BEGINNER?.spec(n,d[1]))||(/kickback/i.test(n)?[n,d[1],12,15,'small']:[n,...d.slice(1)])})}}
+function cycleSwap(e){if((e.setData||[]).some(r=>r.done||Number(r.reps)>0||Number(r.weight)>0||Number(r.outWeight)>0||Number(r.returnWeight)>0)){alert('This exercise has logged reps or weights. Keep its history separate before swapping.');return}const base=e.base||e.name,opts=[base].concat(swaps[base]||[]);e.name=opts[(opts.indexOf(e.name)+1)%opts.length];e.skipped=false;e.effort=null;e.setData=Array.from({length:e.setsTarget},()=>({weight:'',outWeight:'',returnWeight:'',reps:'',done:false}));save();renderWorkout();}
 function restSeconds(size){return size==='big'?150:90}
 function startRest(secs,label){stopRest();restEnd=Date.now()+secs*1000;$('restTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');const chip=$('restChip');if(!chip)return;chip.style.display='flex';$('restLabel').textContent=exerciseDisplayName(label||'Rest');restInt=setInterval(()=>{const left=Math.max(0,Math.round((restEnd-Date.now())/1000));$('restTime').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){stopRest(true)}},250)}
 function stopRest(done){if(restInt){clearInterval(restInt);restInt=null}const chip=$('restChip');if(!chip)return;if(done){chip.style.display='flex';$('restLabel').textContent='Done';$('restTime').textContent='💪 GO!';try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}setTimeout(()=>{chip.style.display='none'},8000)}else chip.style.display='none'}

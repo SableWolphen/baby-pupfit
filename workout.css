@@ -193,3 +193,14 @@ details details {margin-top:10px}
 .trialRow label {margin-bottom:0}
 #loadError {color:#ffc5a6;margin-top:6px}
 #machineFold .tiny {font-size:.86rem;margin:4px 0}
+
+/* Demonstrations are external links. Form cues remain available offline. */
+.demoLink { display:flex; align-items:center; gap:.55rem; justify-content:center; min-height:46px;
+ color:var(--mint); background:#92e9cc0d; border:1px solid #92e9cc55; padding:8px 10px;
+ font-size:15px; font-weight:750; border-radius:14px; text-decoration:none; margin:10px 0 }
+.demoLink:focus-visible { outline:3px solid var(--pink);outline-offset:2px }
+.shortDemo {justify-content:flex-start; margin:0; padding:0; font-size:13px; border:0; background:none}
+.guide .lift {align-items:flex-start; gap:8px}
+.guide .lift b {text-align:right;max-width:46%;white-space:normal}
+.formHelp {margin:12px 0}.formHelp summary {font-weight:750}
+.bodySets .sethead,.bodySets .set {grid-template-columns:22px minmax(0,1fr) 44px}

@@ -231,7 +231,7 @@ for (const date of week) {
 
   assert.match(html,/href="workout\.css\?v=\d+"/);
   assert.deepEqual([...html.matchAll(/data-tab="(.*?)"/g)].map(m=>m[1]),['workout','calendarSec','progressSec']);
-  assert.doesNotMatch(html,/<a\b|id="(?:growth|plan|today|personalBrief|dailyCare|stuffie|sprintHome|hybridToday|pelvicPanel)"/);
+  assert.doesNotMatch(html,/<a\b(?! class="demoLink)|id="(?:growth|plan|today|personalBrief|dailyCare|stuffie|sprintHome|hybridToday|pelvicPanel)"/);
   assert.ok(html.includes('id="checkpoint"'));
   assert.ok(html.includes('id="backup"'));
   assert.ok(html.includes('class="brand-line"'),'refreshed header present');
@@ -421,7 +421,7 @@ for (const date of week) {
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS,c={mode:'shape',minutes:60};const w=C.adjust(p[6],c),f=C.adjust(p[4],c);assert.equal(w.ex.reduce((n,e)=>n+e[1],0),3);assert.ok(f.ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(f.ex.reduce((n,e)=>n+e[1],0)<=16);assert.equal(C.adjust(p[5],{mode:'balanced',minutes:60}),p[5]);}
 
-{const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);vm.runInNewContext(fs.readFileSync('beginner.js','utf8'),c);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide',{window:c.window});const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name),beginner=!!c.window.PUPFIT_BEGINNER.get(name);assert.match(x,beginner?/Beginner movement guide/:/How to do this exercise/,name);assert.doesNotMatch(x,/TARGET · Machine technique/,name);assert.match(x,beginner?/Setup:/:/Set up:/,name);assert.match(x,/Avoid:/,name);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}
+{const html=fs.readFileSync('index.html','utf8');const start=html.indexOf('function exerciseMachineGuide(name)'),end=html.indexOf('function renderWorkout()',start);const c={window:{}};vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);vm.runInNewContext(fs.readFileSync('beginner.js','utf8'),c);const guide=vm.runInNewContext(html.slice(start,end)+';exerciseMachineGuide',{window:c.window,mixed:false,move:()=>null});const names=[...Object.values(c.window.PUPFIT_PLANS).flatMap(p=>p.ex.map(e=>e[0])),...Object.values(c.window.PUPFIT_SWAPS).flat(),'Hip Adduction Machine'];for(const name of names){const x=guide(name),beginner=!!c.window.PUPFIT_BEGINNER.get(name);assert.match(x,beginner?/Beginner movement guide/:/How to do this exercise/,name);assert.doesNotMatch(x,/TARGET · Machine technique/,name);assert.match(x,beginner?/Setup:/:/Set up:/,name);assert.match(x,/Avoid:/,name);}assert.match(guide('EGYM Leg Press'),/slightly wider/);assert.match(guide('EGYM Leg Press'),/role="img"/);assert.match(guide('Hip Adduction Machine'),/Pads inside thighs/);}
 
 {const c={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),c);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),c);const P=c.window.PUPFIT_PERSONAL,p=c.window.PUPFIT_PLANS,o={mode:'shape',minutes:60};assert.ok(P.adjust(p[2],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.ok(P.adjust(p[4],o).ex.some(e=>e[0]==='Hip Adduction Machine'));assert.equal(P.finisher(2,{level:'ready'},o).minutes,10);assert.equal(P.finisher(0,{level:'ready'},o),null);assert.equal(P.finisher(4,{level:'rest'},o),null);assert.equal(P.finisher(3,{level:'light'},o).minutes,0);}
 
@@ -552,7 +552,7 @@ for (const date of week) {
 }
 // The current five-day default protects Thursday and treats Wednesday as practice.
 {
- const prefs={pupfit_split_v1:'"five"',pupfit_personal_coach_v1:{mode:'shape',minutes:60}};
+ const prefs={pupfit_split_v1:'"machines"',pupfit_personal_coach_v1:{mode:'shape',minutes:60}};
  const r=run('2026-12-09',prefs),p=r.t.plans,s=r.t.session();
  assert.deepEqual(Object.keys(p),['1','2','3','4','5']);
  assert.equal(s.technique,true);
@@ -596,7 +596,7 @@ for (const date of week) {
 }
 // The recommendation changes independently of the record of work performed.
 {
- const date='2026-12-10',base={pupfit_split_v1:'"five"'},name='Booty Builder Hip Thrust';
+ const date='2026-12-10',base={pupfit_split_v1:'"machines"'},name='Booty Builder Hip Thrust';
  const key='pupfit_load_v1_work_'+encodeURIComponent(name);
  const setup={step:5,trial:{day:date,weight:80,reps:12,rir:2}};
  const r=run(date,{...base,[key]:setup});
@@ -629,5 +629,32 @@ for (const date of week) {
  assert.equal(light.t.prescription(light.t.session().exercises[0]).load,'80 lb');
  const rest=run(date,{...prefs,pupfit_adaptive_recovery_v1:{[date]:{pain:true}}});
  assert.equal(rest.t.prescription(e).load,'Rest today');
+}
+// Mixed plan, including the previous default preference and each alternative.
+{
+ const demos=new Set();
+ for(let d=1;d<=5;d++){
+   const r=run('2026-12-'+String(6+d).padStart(2,'0'),{pupfit_split_v1:d===1?'"five"':'"mixed"'});
+   const s=r.t.session(),w=r.ctx.window;
+   assert.match(s.name,/Mixed/);
+   assert.equal(s.exercises.length,[0,5,6,5,6,6][d]);
+   for(const e of s.exercises){
+     assert.ok(e.setsTarget<=2);
+     const url=w.PUPFIT_DEMO(e.name),move=w.PUPFIT_MOVES[e.name];
+     assert.match(url,/^https:\/\/(?:www\.youtube\.com\/watch\?v=[\w-]{11}|www\.muscleandstrength\.com\/exercises\/hip-adduction-machine\.html)$/);
+     assert.ok(move[1].length>40);
+     demos.add(url);
+     const rx=r.t.prescription(e);
+     if(move[2]!=null)assert.equal(rx.weight,move[2],e.name);
+     else assert.equal(rx.weight,undefined,e.name);
+     for(const alternative of r.t.busyOptions(s,e))assert.ok(w.PUPFIT_DEMO(alternative));
+   }
+   if(d===4){
+     s.exercises[0].setData[0].weight='0';
+     const switched=run(s.date,{pupfit_split_v1:'"machines"',pupfit_workout_sessions_v2:{[s.id]:s}});
+     assert.equal(JSON.stringify(switched.t.session()),JSON.stringify(s));
+   }
+ }
+ assert.equal(demos.size,26);
 }
 console.log('All regression checks passed.');

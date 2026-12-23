@@ -1,10 +1,25 @@
 # Baby PupFit — Curvy Athletic
 
-EōS machine/cable program for glute and thigh development, stronger arms and core, and balanced upper-body strength. Appearance is individual; no deadline or exact proportions guaranteed.
+EōS mixed-equipment program for glute and thigh development, stronger arms and core, and balanced upper-body strength. Appearance is individual; no deadline or exact proportions guaranteed.
 
-## Five-day machine plan (default)
+## Mixed · 12 weeks (default)
 
-The default schedule has two main lower-body sessions and a light Wednesday. Under **Adjust workout → Weekly schedule**, choose Alternating for Monday, Wednesday and Friday legs, or Classic for Tuesday and Thursday legs. A started workout keeps its movements. The food guide includes an example day around 134 g of protein. Adjust portions to individual needs.
+The default and the previous five-day selection now open Mixed. The prior routine is available under **Adjust workout → Weekly schedule → Machines**. Previously selected Classic and Alternating schedules stay selected. A started workout keeps its own exercises.
+
+Use **Watch demo video** on an exercise or preview a day in the weekly plan. Videos open on third-party sites. The workout screen keeps instructions offline. Different models may have different controls and starting resistance. Check your setup first.
+
+- Monday combines hip thrusts, dumbbell Romanian deadlifts, seated leg presses, hip abduction and leg curls.
+- Tuesday covers pulldowns, rows, chest presses, curls, cable crunches and planks.
+- Wednesday is easy hip work, reverse crunches, dead bugs and an incline walk.
+- Thursday combines hack squats, Bulgarian split squats, hip thrusts, cable kickbacks, leg extensions and leg curls.
+- Friday covers assisted pull-ups, incline push-ups, lateral raises, pushdowns, machine crunches and hanging knee raises.
+- Saturday is for rest or walking. Sunday is an optional easy run.
+
+The first seven days from the first logged mixed session cap exercises at two working sets. Recovery can reduce volume. Review progress at weeks 4, 8 and 12. Use the actual reps and weight for each set. Dumbbell weights are per hand, added plates are totals, and the assisted pull-up field records assistance. For single-leg work, complete both sides and enter the reps for one side. Planks use seconds and walks use minutes.
+
+## Five-day machine plan (optional)
+
+The machine schedule has two main lower-body sessions and a light Wednesday. Under **Adjust workout → Weekly schedule**, choose Alternating for Monday, Wednesday and Friday legs, or Classic for Tuesday and Thursday legs. A started workout keeps its movements. The food guide includes an example day around 134 g of protein. Adjust portions to individual needs.
 
 ### Monday — Lower A • Glute strength
 
