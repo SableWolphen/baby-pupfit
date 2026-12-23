@@ -42,17 +42,33 @@ function performance(d,sessions,day,state,intro=false){
 function sets(d,sessions,day,recoveryState,intro){
  return performance(d,sessions,day,recoveryState,intro).sets;
 }
-function progression(ex,previous,day,priorDate,state,trendState){
- const rows=(previous?.setData||[]).filter(x=>!x.extra&&x.done&&number(x.reps)>0&&number(x.weight)>0);
- if(!rows.length)return null;
- const weights=rows.map(x=>number(x.weight)),last=weights[weights.length-1],effort=number(previous.effort);
+// Work in pounds on one machine only. A known pin/plate step takes priority
+// over a percentage estimate. Never round a small reduction back UP.
+function nextLoad(weight,direction,step,size){
+ const w=valid(weight,0,2000),jump=valid(step,.5,200);
+ if(w===null)return null;
+ if(!direction)return w;
+ if(direction>0){
+   const inc=jump??(Math.round(w*(size==='big'?.05:.025)*2)/2);
+   return inc<=w*.10&&w+inc<=2000?Number((w+inc).toFixed(2)):w;
+ }
+ const delta=jump?Math.max(1,Math.ceil(w*.05/jump))*jump:Math.max(.5,Math.ceil(w*.05*2)/2);
+ const value=Number((w-delta).toFixed(2));
+ return value>=.5?value:null;
+}
+function progression(ex,previous,day,priorDate,state,trendState,step){
+ const rows=(previous?.setData||[]).filter(x=>!x.extra&&x.done&&valid(x.reps,1,999)!==null&&valid(x.weight,0,2000)!==null);
+ if(!rows.length||state.level==='rest')return null;
+ const weights=rows.map(x=>number(x.weight)),last=weights.at(-1),effort=valid(previous.effort,0,5);
  const required=Math.max(1,previous.setsTarget||ex.setsTarget||1);
  const stale=!priorDate||priorDate<shift(day,-21);
- const tooHard=rows.some(x=>number(x.reps)<ex.min)||effort===0;
- const canIncrease=!stale&&rows.length>=required&&weights.every(w=>w===last)&&rows.every(x=>number(x.reps)>=ex.max)&&effort!==null&&effort>=2&&['ready','unknown'].includes(state.level)&&trendState!=='down';
- const factor=tooHard||stale?.95:canIncrease?(ex.size==='big'?1.05:1.025):1;
- const load=Math.max(.5,Math.round(last*factor*2)/2);
- return {load,action:tooHard||stale?'Reduce':canIncrease&&load>last?'Increase':'Repeat',stale};
+ const tooHard=rows.some(x=>number(x.reps)<ex.min)||effort!==null&&effort<2;
+ const canIncrease=!stale&&rows.length>=Math.max(required,ex.setsTarget||1)&&weights.every(w=>w===last)&&
+   rows.every(x=>number(x.reps)>=ex.max)&&effort!==null&&effort>=2&&
+   ['ready','unknown'].includes(state.level)&&trendState!=='down';
+ const direction=tooHard||stale?-1:canIncrease?1:0;
+ const load=nextLoad(last,direction,step,ex.size);
+ return {load,action:direction<0?'Reduce':load>last?'Increase':'Repeat',stale,previous:last};
 }
 function baseline(entry,ex){
  if(!entry||/^EGYM /.test(ex.name))return null;
@@ -61,5 +77,5 @@ function baseline(entry,ex){
  const load=Math.max(.5,Math.floor(w*(reps<ex.min||rir<2?.95:1)*2)/2);
  return {load:load+' lb',action:'Baseline',text:'Based on your entered working set, start around '+load+' lb or the next lower available stack setting. Use clean reps and leave 2–3 in reserve.'};
 }
-root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,performance,baseline,progression};
+root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,performance,baseline,progression,nextLoad};
 })(typeof window!=='undefined'?window:globalThis);

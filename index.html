@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070812"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Baby PupFit</title>
-<link rel="stylesheet" href="workout.css?v=61">
+<link rel="stylesheet" href="workout.css?v=62">
 </head>
 <body>
 <main class="wrap">
@@ -21,7 +21,7 @@
    <div id="todayExercises"></div>
    <div id="weekStrip" class="card" aria-label="This week"></div>
    <details class="card guide" id="weeklyGuide"><summary>Weekly plan · 5 gym days</summary>
-<p>Warm up for 5–10 minutes, then try a lighter practice set on your first machine. The list shows full working sets. Your logger starts smaller for the first three sessions and can scale down for recovery.</p><div id="weekList"></div><h3>Weekend · optional</h3><p>Saturday is an easy walk or bike ride for 15–25 minutes. Sunday is a comfortable run or walk for 20–35 minutes. Rest either day if needed.</p>
+<p>Warm up for 5–10 minutes, then try a lighter practice set on your first machine. This guide shows full working sets. Tap a day under This week for your adjusted sets and weight guidance. Your logger starts smaller for the first three sessions and can scale down for recovery.</p><div id="weekList"></div><h3>Weekend · optional</h3><p>Saturday is an easy walk or bike ride for 15–25 minutes. Sunday is a comfortable run or walk for 20–35 minutes. Rest either day if needed.</p>
 <h3>When to add weight</h3><p>Finish each set with 2–3 good reps left. Rest 2–3 minutes after presses and thrusts, 90–120 seconds on smaller movements. When all sets reach the top of the range at one load with good form and two reps left, try the smallest increase next time. Follow EGYM calibration.</p>
 <p>For example, work from 10, 10, 10 to 15, 15, 15 on a 3 × 10–15 movement before increasing the load. Stop for pain. If fatigue persists, reduce sets or rest. Skip missed work.</p>
 <h3>Progress checks</h3><p>Review your lifts every four weeks in Progress. Every two weeks, you can compare waist at the navel, hips at the fullest point and mid-thigh under similar conditions. Strength gains with a stable waist are progress. No deadline for measurements.</p>
@@ -159,7 +159,7 @@ if(five){
  $('checkNote').textContent='Stop for pain. Review strength and recovery every four weeks.';
  $('weekList').innerHTML=Object.values(plans).map((p,i)=>
    '<details><summary>'+['Mon','Tue','Wed','Thu','Fri'][i]+' · '+p.name.split(' • ')[1]+'</summary><p>'+p.note+'</p>'+
-   p.ex.map(([name,n,min,max])=>'<div class="lift"><span>'+name+'</span><b>'+n+' × '+min+'–'+max+'</b></div>').join('')+'</details>'
+   p.ex.map(([name,n,min,max])=>'<div class="lift"><span>'+name+sideCue({name})+'</span><b>'+n+' × '+min+'–'+max+'</b></div>').join('')+'</details>'
  ).join('');
 }
 $('date').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
@@ -270,10 +270,13 @@ function renderAdaptive(){
  const r=adaptiveRead('pupfit_adaptive_recovery_v1');r[today]=$('adPain').checked?{...r[today],pain:true}:{sleep:Number(values[0]),fatigue:Number(values[1]),sore:Number(values[2]),pain:false};localStorage.setItem('pupfit_adaptive_recovery_v1',JSON.stringify(r));show("workout");
  };
 }
+function introVolume(){
+ return Object.values(sessions).filter(x=>x?.date<today&&['complete','partial'].includes(x.status)&&
+   x.exercises?.some(e=>!e.skipped&&!isRun(e.name)&&loggedSets(e).length)).length<3;
+}
 function session(){
  let s=sessions[id()];let p=plan();if(!p)return s;if(s?.exercises?.some(e=>e.busySwap)){const current=new Map(s.exercises.filter(e=>e.busySwap).map(e=>[e.name,e.base]));p={...p,ex:p.ex.map(d=>current.has(d[0])?[current.get(d[0]),...d.slice(1)]:d)}}
- const intro=Object.values(sessions).filter(x=>x?.date<today&&['complete','partial'].includes(x.status)&&
-   x.exercises?.some(e=>!e.skipped&&!isRun(e.name)&&loggedSets(e).length)).length<3;
+ const intro=introVolume();
  const state=recoveryToday();const rx=d=>[d[0],adaptive.sets(d,sessions,today,state,intro),d[2],d[3],d[4]];
  if(!s){s=sessions[id()]={id:id(),date:today,dow,name:p.name,note:p.note,technique:!!p.technique,status:'in_progress',exercises:p.ex.map(d=>makeEx(rx(d)))};return s}
  if(s.date!==today||!Array.isArray(s.exercises))return s;
@@ -314,34 +317,154 @@ function syncSessionStatus(s){
 function allSessions(){return Object.values(sessions).filter(Boolean).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
 // Look up compatible legacy smart-machine entries without rewriting their stored identities.
 const smartAliases={'EGYM Biceps Curl':['Biceps Curl Machine','Cable Curl'],'EGYM Triceps Press':['Triceps Extension Machine']};
-function lastExercise(name){
+function lastExercise(name,day=today,practice=false){
  for(const s of allSessions()){
-   if(s.technique||!s.date||s.date>=today||!['complete','partial'].includes(s.status))continue;
-   const match=(s.exercises||[]).find(e=>!e.skipped&&(e.setData||[]).some(r=>r.done&&(
-     e.name===name||(smartAliases[name]?.includes(e.name)&&(r.outWeight||r.returnWeight))
-   )));
-   if(match)return match;
+   if(!!s.technique!==practice||!s.date||s.date>today||s.date>=day||!['complete','partial'].includes(s.status))continue;
+   const exercise=(s.exercises||[]).find(e=>!e.skipped&&(e.name===name||smartAliases[name]?.includes(e.name))&&
+     loggedSets(e).some(r=>!r.extra&&(egym(name)?Number(r.outWeight)>0||Number(r.returnWeight)>0:r.weight!==''&&r.weight!=null&&Number(r.weight)>=0)));
+   if(exercise)return {exercise,date:s.date};
  }
  return null;
 }
-function prescription(e){
- if(recoveryToday().level==='rest')return{load:'Rest today',action:'Recovery',text:recoveryToday().message};
- if(sessions[id()]?.technique&&!egym(e.name))return{load:'Light practice',action:'Technique',text:'Choose a comfortable resistance with at least 4 reps left. No increase today. Skip any movement that feels sore.'};
- if(isRun(e.name))return{load:'20 min',action:'Quality run',text:'5 min easy warm-up • 6 × 1 min comfortably hard / 1 min easy • 3 min easy cooldown. Log your fast and easy treadmill speeds; progress gradually without compromising Thursday legs.'};
- if(egym(e.name)){const h=lastExercise(e.name),d=h?(h.setData||[]).filter(x=>x.done):[],last=d[d.length-1],out=last?.outWeight,ret=last?.returnWeight;return{load:out||ret?((out?out+' out':'')+(out&&ret?' / ':'')+(ret?ret+' return':'')):'EGYM calibrated',action:out||ret?'Use last smart settings':'Log smart settings',text:out||ret?'Start from the smart-machine resistance you logged last time. Let EGYM control its programmed resistance and adjust only if the machine/session calls for it.':'Use the EGYM-calibrated/programmed resistance. Log the OUT/PUSH resistance and RETURN/PULL resistance shown by the machine so Baby PupFit remembers both.'}};
- const beginner=window.PUPFIT_BEGINNER?.get(e.name);if(beginner&&/Bodyweight/i.test(beginner.load))return{load:'Bodyweight',action:'Learn technique',text:beginner.load+' Log reps (per side where indicated); no load needed.'};
- const h=lastExercise(e.name);
- if(!h&&beginner)return{load:'Start light',action:'Learn technique',text:beginner.load+' Leave 3–4 clean reps in reserve; record total dumbbell weight consistently.'};
- if(!h){const baseline=adaptive.baseline(adaptiveRead('pupfit_strength_baseline_v1')[e.name],e);if(baseline)return baseline;return{load:'Find starting weight',action:'Calibrate today',text:'This is your setup workout. Start light, then adjust until you can do '+e.min+'–'+e.max+' clean reps with about 2 reps left. Enter the weight and reps below. Baby PupFit saves that as your baseline and chooses your target next time.'}};
- const done=(h.setData||[]).filter(x=>!x.extra&&x.done&&Number(x.reps)>0&&Number(x.weight)>0);
- if(!done.length)return{load:'Find starting weight',action:'Calibrate today',text:'I still need a baseline for this machine. Enter the weight you actually use and your reps below; once saved, Baby PupFit will handle future targets.'};
- const prior=allSessions().find(s=>s.id!==id()&&['complete','partial'].includes(s.status)&&(s.exercises||[]).includes(h));
- const state=optionalDay(dow)||sessions[id()]?.technique||personalConfig().mode==='recovery'||trainingReview(today).light?{level:'light'}:recoveryToday();
- const result=adaptive.progression(e,h,today,prior?.date,state,adaptive.trend(sessions,e.name,today).state);
- if(!result)return{load:'Find starting weight',action:'Calibrate today',text:'Log a completed planned working set to establish your baseline.'};
- const {load,action}=result;
- const text=result.stale?'Your last comparable session is older than three weeks. Recalibrate with a lighter working set and good form.':action==='Increase'?'You earned an increase. Start around '+load+' lb; if this machine uses fixed jumps, choose the nearest available increment. Aim for '+e.min+'–'+e.max+' reps with about 2 reps left.':action==='Reduce'?'Last time was too heavy for the target. Start around '+load+' lb and rebuild clean reps.':'Repeat '+load+' lb and add clean reps. Once all '+e.setsTarget+' sets hit '+e.max+' at the same load and you record 2+ reps left, Baby PupFit can suggest a small increase.';
- return{load:load+' lb',action,text};
+function loadKey(e,practice){
+ return 'pupfit_load_v1_'+(practice?'practice_':'work_')+encodeURIComponent(e.name);
+}
+function loadSettings(e,practice){
+ const value=adaptiveRead(loadKey(e,practice));
+ return {step:Number(value.step)>=.5&&Number(value.step)<=200?Number(value.step):null,trial:value.trial};
+}
+function prescription(e,day=today){
+ const current=day===today,sd=new Date(day+'T12:00:00').getDay();
+ const practice=current?!!sessions[id()]?.technique:!!plans[sd]?.technique;
+ const recovery=current?recoveryToday():adaptive.recovery(adaptiveRead('pupfit_adaptive_recovery_v1'),day);
+ if(recovery.level==='rest')return {load:'Rest today',action:'Recovery',text:recovery.message};
+ if(isRun(e.name))return{load:'20 min',action:'Quality run',text:'5 min easy warm-up • 6 × 1 min comfortably hard / 1 min easy • 3 min easy cooldown. Log your fast and easy treadmill speeds. Stop if anything hurts.'};
+ const prior=lastExercise(e.name,day,practice);
+ const done=loggedSets(e).filter(r=>!r.extra);
+ const light=practice||optionalDay(sd)||recovery.level==='light'||personalConfig().mode==='recovery'||(current&&trainingReview(day).light);
+ const reserve=practice?4:light?3:2;
+ if(egym(e.name)){
+   const pair=rows=>rows.filter(r=>!r.extra&&(Number(r.outWeight)>0||Number(r.returnWeight)>0)).at(-1);
+   const here=pair(done),last=here||pair(prior?loggedSets(prior.exercise):[]);
+   const labels=[Number(last?.outWeight)>0?Number(last.outWeight)+' out':'',Number(last?.returnWeight)>0?Number(last.returnWeight)+' return':''].filter(Boolean);
+   return {load:labels.join(' / ')||'EGYM calibrated',action:here?'This session':last?'Last logged':'Follow EGYM',
+     text:'Use the resistance and reps on the EGYM screen. Log both readings in lb when shown. Earlier readings are for comparison only.'};
+ }
+ const beginner=window.PUPFIT_BEGINNER?.get(e.name);
+ if(beginner&&/Bodyweight/i.test(beginner.load))return{load:'Bodyweight',action:'Learn technique',text:beginner.load+' Log reps only.'};
+ if(/assisted pull-up/i.test(e.name))return {load:'Use assistance',action:'Assisted machine',text:'More assistance makes this easier. Ask staff to help you find a setting that leaves 2–3 clean reps.'};
+ const {step,trial}=loadSettings(e,practice);
+ const cue=reserve===2?'Leave 2–3 clean reps in reserve.':'Leave at least '+reserve+' clean reps in reserve.';
+ const target=(weight,action,text)=>({
+   weight,load:weight==null?'Try a lighter machine':weight+' lb',action,step,
+   text:weight==null?'Use a lighter option or skip this movement. Ask staff if the minimum is too heavy.':
+     text+' '+cue+(step?'':' If unavailable, choose the next lower setting.')
+ });
+ // The latest actual set takes precedence over a suggestion or setup.
+ const row=done.at(-1);
+ if(row&&row.weight!=null&&row.weight!==''&&Number(row.weight)>=0&&Number(row.weight)<=2000){
+   const hard=Number(row.reps)<e.min||(e.effort!=null&&Number(e.effort)<Math.min(reserve,3));
+   return target(adaptive.nextLoad(row.weight,hard?-1:0,step,e.size),hard?'Reduce':'Repeat',
+     hard?'The previous set was challenging. Rest and go lighter if comfortable.':'Match your last working set if comfortable.');
+ }
+ // A practice check never counts as a logged working set.
+ if(trial&&trial.day<=today&&trial.day>=running.shift(day,-21)&&(!prior||trial.day>prior.date)&&
+    Number.isFinite(trial.weight)&&trial.weight>=0&&trial.weight<=2000&&Number.isInteger(trial.reps)&&trial.reps>0&&trial.reps<=100&&
+    [0,2,3,4].includes(trial.rir)){
+   const hard=trial.reps<e.min||trial.rir<reserve;
+   const easy=!light&&trial.reps>=e.min&&trial.rir>=4;
+   const weight=adaptive.nextLoad(trial.weight,hard?-1:easy&&step?1:0,step,e.size);
+   return target(weight,hard?'Reduce':weight>trial.weight?'Try one step up':'Starting weight',
+     easy&&weight===trial.weight?'If the top of the range still feels easy, test one small step up and recalculate before logging.':
+     'Based on your '+trial.weight+' lb practice set of '+trial.reps+'.');
+ }
+ if(prior){
+   const result=adaptive.progression(e,prior.exercise,day,prior.date,light?{level:'light'}:recovery,adaptive.trend(sessions,e.name,day).state,step);
+   if(result){
+     const {action,load,previous}=result;
+     const message=result.stale?'Over three weeks since your last set. Recheck with a warm-up.':
+       action==='Increase'?'All prior sets reached the top of the range with reps left.':
+       action==='Reduce'?'Try a lighter setting and rebuild clean reps.':
+       light?'Keep the effort easy. Go lighter if needed.':'Add a clean rep when you can before moving up.';
+     return target(load,action,'Last time '+previous+' lb. '+message);
+   }
+ }
+ const base=!practice&&adaptive.baseline(adaptiveRead('pupfit_strength_baseline_v1')[e.name],e);
+ if(base)return target(parseFloat(base.load),'Baseline','Based on your saved starting set.');
+ if(beginner)return {load:'Start light',action:'Learn technique',text:beginner.load+' Leave 3–4 clean reps in reserve.'};
+ const start='Lowest pin or 0 lb added';
+ return {load:start,action:practice?'Technique':'Calibrate today',step,setup:true,
+   text:'Warm up first. Try '+e.min+' controlled reps at the lightest setting or with no added plates. The machine itself has resistance. '+cue+' Stop if it hurts.'};
+}
+function weightLabel(e,rx){
+ if(rx.action==='Recovery')return rx.load;
+ if(egym(e.name))return rx.load==='EGYM calibrated'?'Use EGYM screen':rx.action+' · '+rx.load+' (lb) · Follow EGYM';
+ if(rx.setup)return 'Warm-up · '+rx.load;
+ return rx.weight!=null?rx.action+' · '+rx.load:rx.load;
+}
+function loadPanel(e,rx){
+ if(e.skipped)return '<div class="smart">Skipped · Undo skip to train this movement.</div>';
+ if(completed(e))return '<div class="smart">Working sets complete · '+safeText(savedExerciseText(e))+'</div>';
+ const smart=egym(e.name),done=loggedSets(e).filter(r=>!r.extra).length;
+ const label=smart?'Use EGYM screen':rx.setup?'Warm-up first':rx.action;
+ const main=smart&&rx.load==='EGYM calibrated'?'Programmed weight':smart?rx.action+' · '+rx.load+' (lb)':rx.load;
+ const manual=!smart&&Object.hasOwn(rx,'step');
+ const canTry=manual&&!done;
+ return `<div class="loadPlan" aria-live="polite">
+   <div class="trainingHead"><span class="label">${safeText(label)}</span><span class="tiny">Set ${done+1} of ${e.setsTarget}</span></div>
+   <div class="loadValue">${safeText(main)}</div>
+   <b>${safeText(setTarget(e))} · Rest ${restSeconds(e.size)} sec</b>
+   <p class="sub">${safeText(rx.text)}</p>
+   ${rx.weight!=null?'<button id="applyWeight" class="btn secondary">Use '+rx.weight+' lb for next set</button>':''}
+ </div>
+ ${manual?`<details class="loadSetup"${rx.setup?' open':''}>
+   <summary>${canTry?'Find my working weight':'Machine weight increment'}</summary>
+   ${canTry?`<p class="sub">Use a practice set or a recent set on this same machine. On plate machines, count total added pounds on both sides. This won’t log a set.</p>
+   <div class="trialRow"><label>Weight (lb)<input id="trialWeight" type="number" min="0" max="2000" step="any" inputmode="decimal"></label>
+   <label>Clean reps<input id="trialReps" type="number" min="1" max="100" inputmode="numeric"></label></div>
+   <label>How many more could you do?<select id="trialRir"><option value="">Choose reps left</option><option value="0">0–1 left</option><option value="2">2 left</option><option value="3">3 left</option><option value="4">4 or more left</option></select></label>`:''}
+   <label>Smallest weight jump (lb, optional)<input id="loadStep" type="number" min=".5" max="200" step="any" inputmode="decimal" value="${rx.step??''}" placeholder="Check the stack or plates"></label>
+   <button id="getLoad" class="btn secondary">${canTry?'Calculate my weight':'Save increment'}</button>
+   <div id="loadError" class="sub" role="alert"></div>
+ </details>`:''}`;
+}
+function savedExerciseText(e){
+ return loggedSets(e).filter(r=>!r.extra).map(r=>{
+   const weight=egym(e.name)?[r.outWeight,r.returnWeight].map(v=>v||'–').join('/'):r.weight;
+   return (weight!=null&&weight!==''?weight+' lb × ':'')+r.reps+' reps';
+ }).join(' · ');
+}
+function wireLoadPanel(s,e,rx){
+ const button=$('applyWeight');
+ if(button&&rx.weight!=null&&document.querySelector){
+   const i=e.setData.findIndex(r=>!r.done&&!r.extra);
+   const field=document.querySelector('[data-w="'+i+'"]');
+   if(!field||field.value!=='')button.hidden=true;
+   button.onclick=()=>{
+     if(!field||field.value!==''||e.setData[i].done||s.status==='complete')return;
+     field.value=String(rx.weight);
+     field.dispatchEvent(new Event('input',{bubbles:true}));
+     button.hidden=true;
+     document.querySelector('[data-r="'+i+'"]')?.focus();
+   };
+ }
+ const calculate=$('getLoad');
+ if(!calculate)return;
+ calculate.onclick=()=>{
+   const error=message=>{$('loadError').textContent=message};
+   const input=$('loadStep'),step=input.value===''?null:Number(input.value);
+   if(!input.validity.valid)return error('Check the smallest weight jump on this machine.');
+   const k=loadKey(e,!!s.technique),settings={...adaptiveRead(k),step};
+   const w=$('trialWeight'),r=$('trialReps'),left=$('trialRir');
+   if(w&&(w.value!==''||r.value!==''||left.value!==''||rx.setup)){
+     if(!w.value||!w.validity.valid||!r.value||!r.validity.valid||left.value==='')return error('Enter the weight, clean reps and reps left.');
+     settings.trial={day:today,weight:Number(w.value),reps:Number(r.value),rir:Number(left.value)};
+   }
+   try{localStorage.setItem(k,JSON.stringify(settings))}
+   catch{return error('Could not save this machine setting. Check browser storage.')}
+   renderWorkout();
+   $('movement')?.focus();
+ };
 }
 function advice(e){return prescription(e).text}
 let wi=0,restInt=null,restEnd=0, selectedDate=today, calCursor=new Date(now.getFullYear(),now.getMonth(),1);
@@ -391,31 +514,29 @@ function dayTitle(name){
  const parts=String(name||'Workout').replace(/^[💪🍑🌿🌸]\s*/u,'').split(' • ');
  return parts.length===2?{code:parts[0],title:parts[1]}:{code:'',title:parts[0]};
 }
+function sideCue(e){return /kickback/i.test(e.name)?' per leg':''}
 function setTarget(e){
- return e.setsTarget+(e.setsTarget===1?' set':' sets')+' × '+e.min+'–'+e.max+' reps';
+ return e.setsTarget+(e.setsTarget===1?' set':' sets')+' × '+e.min+'–'+e.max+' reps'+sideCue(e);
 }
-function exerciseCue(e){
+function exerciseCue(e,day=today){
  if(isRun(e.name))return 'Follow the running guide';
- const rx=prescription(e);
- if(egym(e.name))return 'EGYM calibrated';
- if(rx.load==='Find starting weight')return 'Start light';
- if(['Increase','Repeat','Reduce'].includes(rx.action))return rx.action+' · '+rx.load;
- return rx.load;
+ return weightLabel(e,prescription(e,day));
 }
 function loggedSets(e){
  return (e.setData||[]).filter(r=>r.done&&Number(r.reps)>0);
 }
-function savedExercise(e){
+function savedExercise(e,upcoming=false){
  const rows=loggedSets(e).map(r=>{
    const load=r.outWeight||r.returnWeight?[r.outWeight&&r.outWeight+' out',r.returnWeight&&r.returnWeight+' return'].filter(Boolean).join(' / '):r.weight?r.weight+' lb':'';
    return (load?load+' × ':'')+r.reps+' reps'+(r.extra?' (extra)':'');
  });
- const text=e.skipped&&!rows.length?'Skipped':e.run?.done?'Run logged':rows.join(' · ')||'No sets logged';
- return `<div class="exercise"><b>${safeText(exerciseDisplayName(e.name))}</b><div class="sub">${safeText(text)}</div></div>`;
+ const planned=upcoming===true&&!completed(e)?'<div class="delta">'+safeText(setTarget(e)+' · '+exerciseCue(e))+'</div>':'';
+ const text=e.skipped&&!rows.length?'Skipped':e.run?.done?'Run logged':rows.join(' · ')||(planned?'':'No sets logged');
+ return `<div class="exercise"><b>${safeText(exerciseDisplayName(e.name))}</b>${planned}<div class="sub">${safeText(text)}</div></div>`;
 }
 function focusRow(e,i){
  const logged=loggedSets(e).filter(r=>!r.extra).length;
- const target=logged?`Set ${logged+1} of ${e.setsTarget} · ${e.min}–${e.max} reps`:setTarget(e);
+ const target=logged?`Set ${logged+1} of ${e.setsTarget} · ${e.min}–${e.max} reps${sideCue(e)}`:setTarget(e);
  return `<li><span class="stepLabel">${i?'Then':'Next'}</span>
    <div><b>${safeText(exerciseDisplayName(e.name))}</b>
    <div class="sub">${isRun(e.name)?'':safeText(target)+' · '}${safeText(exerciseCue(e))}</div></div></li>`;
@@ -600,7 +721,7 @@ function renderToday(){
  const machineList=s.exercises.map((e,i)=>{
    const done=completed(e);
    const status=e.skipped?'SKIPPED':done?'LOGGED • TAP TO REVIEW':'TAP TO LOG SETS';
-   const target=done?loggedSets(e).length+' logged':setTarget(e);
+   const target=done?loggedSets(e).length+' logged':setTarget(e)+' · '+exerciseCue(e);
    return `<div class="homeExWrap"><button class="homeEx ${done?'done':''}" data-homecheck="${i}">
      <span class="homeNum">${e.skipped?'–':done?'✓':i+1}</span>
      <span><b>${safeText(exerciseDisplayName(e.name))}</b>
@@ -610,7 +731,7 @@ function renderToday(){
    </button></div>`;
  }).join('');
 
- box.innerHTML=`<details class="card" id="machineFold"><summary>All exercises <span class="count">${s.exercises.length}</span></summary>${machineList}</details>`;
+ box.innerHTML=`<details class="card" id="machineFold" open><summary>All exercises <span class="count">${s.exercises.length}</span></summary>${machineList}</details>`;
  document.querySelectorAll('[data-homecheck]').forEach(b=>b.onclick=()=>openExercise(Number(b.dataset.homecheck)));
 }
 function addExtraSet(s,e){if(!s||!e||s.status==='complete'||isRun(e.name))return;const rows=e.setData||[];if(rows.length>=30)return alert("Maximum 30 logged sets per exercise.");const last=rows[rows.length-1]||{};e.setData=rows;e.extraAdded=true;s.extraEdited=true;e.skipped=false;rows.push({weight:last.weight??"",outWeight:last.outWeight??"",returnWeight:last.returnWeight??"",reps:"",done:false,extra:true});s.status='partial';delete s.completedAt;save();renderWorkout();}
@@ -688,15 +809,14 @@ function renderWorkout(){
    <button id="prev" aria-label="Previous exercise">‹</button>
    <div><div class="label">Exercise ${wi+1} of ${s.exercises.length}</div>
     <h3 tabindex="-1" id="movement">${title}</h3>
-    <div class="sub">${safeText(setTarget(e))}</div></div>
+    </div>
    <button id="next" aria-label="Next exercise">›</button></div>
-   <div class="smart"><b>${safeText(rx.load)}</b> · ${safeText(rx.action)}</div>
-   <details><summary>How to choose weight</summary><div class="sub">${safeText(rx.text)}</div></details>
+   ${loadPanel(e,rx)}
    ${exerciseMachineGuide(e.name)}
    ${sets}
    <button id="extraSet" class="btn ghost">Log an extra set</button>
    <div class="effort"><b>How many clean reps were left?</b>
-    <p class="sub">Rate your last working set. Stop if it hurts.</p>
+    <p class="sub">Rate your effort before marking the final set done. Stop if it hurts.</p>
     <div class="fields">${[0,2,3].map(n=>`<button data-rir="${n}" aria-pressed="${e.effort===n}">${n===0?'0–1':n===3?'3+':'2'} left</button>`).join('')}</div>
    </div>
    <details id="busyPanel"><summary>Change machine</summary>
@@ -707,6 +827,7 @@ function renderWorkout(){
    </details>
    <button id="skip" class="btn ghost">${e.skipped?'Undo skip':'Skip machine'}</button>
    <button id="nextOpen" class="btn primary">Next exercise →</button>`;
+ wireLoadPanel(s,e,rx);
  function go(n){
    wi=(wi+n+s.exercises.length)%s.exercises.length;
    renderWorkout();
@@ -729,7 +850,10 @@ function renderWorkout(){
  document.querySelectorAll('[data-rir]').forEach(b=>b.onclick=()=>{
    e.effort=Number(b.dataset.rir);
    save();
-   document.querySelectorAll('[data-rir]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+   if(loggedSets(e).length&&!completed(e)){
+     renderWorkout();
+     document.querySelector('[data-rir="'+e.effort+'"]')?.focus({preventScroll:true});
+   }else document.querySelectorAll('[data-rir]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  });
  $('extraSet').onclick=()=>addExtraSet(s,e);
  document.querySelectorAll('[data-repplus],[data-repminus]').forEach(b=>b.onclick=()=>{
@@ -769,6 +893,7 @@ if(!e.skipped&&completed.length&&Math.max(...completed)>record)main.append(compa
    document.querySelectorAll('[data-'+field+']').forEach(x=>x.oninput=()=>{
      const row=e.setData[Number(x.dataset[field])];
      row[key]=x.value;
+     if(key==='weight'&&$('applyWeight')&&Number(x.dataset.w)===e.setData.findIndex(r=>!r.done&&!r.extra))$('applyWeight').hidden=x.value!=='';
      if(row.done&&(!x.validity.valid||(key==='reps'&&!x.value))){
        row.done=false;
        const button=document.querySelector('[data-d="'+x.dataset[field]+'"]');
@@ -784,7 +909,7 @@ if(!e.skipped&&completed.length&&Math.max(...completed)>record)main.append(compa
    const i=Number(b.dataset.d),row=e.setData[i];
    if(!row.done&&(!Number.isInteger(Number(row.reps))||Number(row.reps)<=0))
      return toast('Enter the reps you completed first.');
-   if(!row.done&&fields.some(([,,key])=>Number(row[key])<0))return toast('Use nonnegative resistance.');
+   if(!row.done&&fields.some(([, ,key])=>key!=='reps'&&(!Number.isFinite(Number(row[key]??0))||Number(row[key])<0||Number(row[key])>2000)))return toast('Check your machine weight in pounds.');
    row.done=!row.done;
    e.skipped=false;
    syncSessionStatus(s);
@@ -859,14 +984,15 @@ function showDay(iso){
  const past=iso<today,g=rest||past?null:running.target?.(iso,running.read(),state);
  let body=`<div class="label">${iso===today?'Today':past?'History':'Preview'}</div><h3>${safeText(label)}</h3>`;
  if(hasWorkout(record)){
-   body+=`<div class="sub">Saved workout · ${safeText(record.status)}</div><b>${safeText(record.name)}</b>`+(record.exercises||[]).map(savedExercise).join('');
+   body+=`<div class="sub">Saved workout · ${safeText(record.status)}</div><b>${safeText(record.name)}</b>`+(record.exercises||[]).map(e=>savedExercise(e,iso===today&&!rest&&record.status!=='complete')).join('');
  }else if(rest){
    body+='<div class="sub">Recovery day</div>';
  }else if(past){
    if(!logged.length)body+='<div class="sub">No workout logged. No make-up sets needed.</div>';
  }else if(p){
    body+=`<div class="sub">${optionalDay(sd)?'Optional':'Planned'} workout · ${safeText(dayTitle(p.name).title)}</div>`;
-   body+=previewExercises(p,iso,state).map((e,i)=>planExercise(e,i,iso!==today)).join('');
+   if(iso!==today)body+='<p class="tiny">Estimated from current logs. Check Workout on the day for updated sets and weights.</p>';
+   body+=previewExercises(p,iso,state).map((e,i)=>planExercise(e,i,iso)).join('');
  }else if(five&&sd===6&&!g?.hold)body+='<p>Optional easy cardio or rest</p>';else if(!logged.length&&!g)body+='<div class="sub">Rest day</div>';
  for(const run of logged){
    const miles=Number(run.miles),mins=Number(run.mins);
@@ -905,11 +1031,12 @@ function hasWorkout(s){
 }
 function previewExercises(p,iso,state){
  if(iso===today&&historyReadable)return session().exercises;
- return p.ex.map(e=>makeEx([e[0],adaptive.sets(e,sessions,iso,state,false),...e.slice(2)]));
+ const intro=introVolume();
+ return p.ex.map(e=>makeEx([e[0],adaptive.sets(e,sessions,iso,state,intro),...e.slice(2)]));
 }
-function planExercise(e,i,preview){
+function planExercise(e,i,iso){
  const number=i+1;
- const label=e.skipped?'Skipped':completed(e)?'Logged':preview?'':exerciseCue(e);
+ const label=e.skipped?'Skipped':completed(e)?'Logged':exerciseCue(e,iso);
  return `<div class="exercise planLift">
    <span class="liftNumber">${number}</span><div>
    <b>${safeText(exerciseDisplayName(e.name))}</b>

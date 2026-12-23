@@ -82,7 +82,7 @@ for (const date of week) {
   const ex = (name, setsTarget = 3, min = 8, max = 12, size = 'big') => ({ name, setsTarget, min, max, size });
   let r = run('2026-09-28');
   assert.equal(r.t.prescription(ex('EGYM Leg Press')).load, 'EGYM calibrated');
-  assert.equal(r.t.prescription(ex('Lat Pulldown')).load, 'Find starting weight');
+  assert.equal(r.t.prescription(ex('Lat Pulldown')).load, 'Lowest pin or 0 lb added');
 
   const doneSets = (w, reps) => Array.from({ length: 3 }, () => ({ weight: w, reps, done: true }));
   const seedSession = exercises => ({
@@ -408,7 +408,7 @@ for (const date of week) {
 {const r=run('2026-12-07'),s=r.t.session(),e=s.exercises[0],n=e.setData.length;e.setData[0].reps=12;e.setData[0].done=true;r.t.adjustLoggedReps(s,e,0,1);assert.equal(e.setData[0].reps,13);r.t.addExtraSet(s,e);assert.equal(e.setData.length,n+1);assert.equal(r.t.session().exercises[0].setData.length,n+1);assert.equal(r.t.session().exercises[0].setData[0].reps,13);assert.match(r.el('exerciseCard').innerHTML,/Log an extra set/);}
 
 {const r=run('2026-12-07');r.t.renderWorkout();assert.match(r.el('exerciseCard').innerHTML,/class="repAdjust"/);assert.match(r.el('exerciseCard').innerHTML,/Adjust reps/);assert.match(fs.readFileSync('workout.css','utf8'),/\.repAdjust \{grid-column:1\/-1/);}
-{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Increase');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(run('2026-12-08').el('todayCard').innerHTML,/Booty Builder Hip Thrust/);}
+{const ctx={window:{}};vm.runInNewContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);const A=ctx.window.PUPFIT_ADAPTIVE,d=['Booty Builder Hip Thrust',3,8,12,'big'],day='2026-12-07',mk=(date,reps,effort,target=2)=>({date,status:'complete',exercises:[{name:d[0],setsTarget:target,effort,setData:[{weight:80,reps,done:true},{weight:80,reps,done:true},{weight:90,reps:3,done:true,extra:true}]}]});const bad={a:mk('2026-12-04',6,0)},good={a:mk('2026-12-04',12,2),b:mk('2026-12-01',12,2)};assert.equal(A.performance(d,bad,day,{level:'ready'}).sets,1);assert.equal(A.performance(d,good,day,{level:'ready'}).sets,3);assert.equal(A.progression({name:d[0],setsTarget:3,min:8,max:12,size:'big'},good.a.exercises[0],day,'2026-12-04',{level:'ready'},'steady').action,'Repeat','hold load when adding a set');assert.equal(A.performance(d,good,day,{level:'light'}).sets,2);const r=run(day);assert.match(run('2026-12-08').el('todayCard').innerHTML,/Booty Builder Hip Thrust/);}
 {const r=run('2026-12-08'),s=r.t.session(),e=s.exercises[0];assert.ok(r.t.busyOptions(s,e).includes('Glute Kickback Machine'));assert.equal(r.t.busySwap(s,e,'Glute Kickback Machine'),true);assert.equal(r.t.session().exercises[0].name,'Glute Kickback Machine');assert.equal(e.min,12);assert.equal(e.max,15);const friday=run('2026-12-04'),fs=friday.t.session();assert.ok(!friday.t.busyOptions(fs,fs.exercises[0]).includes('Glute Kickback Machine'));}
 
 {const ctx={window:{}};vm.runInNewContext(fs.readFileSync('personal-coach.js','utf8'),ctx);vm.runInNewContext(fs.readFileSync('plan.js','utf8'),ctx);const C=ctx.window.PUPFIT_PERSONAL,p=ctx.window.PUPFIT_PLANS;assert.equal(C.config().mode,'shape');const a=C.adjust(p[2],{mode:'shape',minutes:60}),b=C.adjust(p[1],{mode:'shape',minutes:60});assert.equal(a.ex[0][0],'Booty Builder Hip Thrust');assert.equal(b.ex.find(e=>e[0]==='EGYM Chest Press')[1],1);assert.ok(a.ex.reduce((s,e)=>s+e[1],0)<=p[2].ex.reduce((s,e)=>s+e[1],0)+3);assert.equal(C.adjust(p[1],{mode:'balanced',minutes:60}),p[1]);}
@@ -586,5 +586,41 @@ for (const date of week) {
  assert.equal(stats.find(x=>x.key==='hips').change,null);
  assert.equal(check.validDate('2026-02-29'),false);
  assert.deepEqual(Object.keys(check.clean({sleep:25,thigh:-1,protein:140,steps:'hidden'})),['protein']);
+}
+// The recommendation changes independently of the record of work performed.
+{
+ const date='2026-12-10',base={pupfit_split_v1:'"five"'},name='Booty Builder Hip Thrust';
+ const key='pupfit_load_v1_work_'+encodeURIComponent(name);
+ const setup={step:5,trial:{day:date,weight:80,reps:12,rir:2}};
+ const r=run(date,{...base,[key]:setup});
+ const e=r.t.session().exercises[0],a=r.ctx.window.PUPFIT_ADAPTIVE;
+ assert.equal(r.t.prescription(e).load,'80 lb');
+ assert.match(r.el('todayCard').innerHTML,/2 sets × 10–15 reps · Starting weight · 80 lb/);
+ assert.match(r.el('todayExercises').innerHTML,/80 lb/);
+ assert.match(r.el('todayExercises').innerHTML,/reps per leg/);
+ assert.equal(r.storage.getItem('pupfit_workout_sessions_v2'),null);
+ assert.equal(a.nextLoad(80,1,5,'big'),85);
+ assert.equal(a.nextLoad(80,-1,5,'big'),75);
+ assert.equal(a.nextLoad(20,1,10,'small'),20);
+ assert.equal(a.nextLoad(5,-1,5,'small'),null);
+ assert.equal(a.nextLoad(0,0,5,'big'),0);
+ e.setData[0]={weight:80,reps:7,done:true};
+ assert.equal(r.t.prescription(e).load,'75 lb');
+ e.setData[0].reps=12;
+ assert.equal(r.t.prescription(e).load,'80 lb');
+ assert.equal(r.t.prescription(r.t.session().exercises[1]).setup,true);
+ const wed=run('2026-12-09',{...base,'pupfit_load_v1_practice_Booty%20Builder%20Hip%20Abduction':{step:5,trial:{day:'2026-12-09',weight:50,reps:20,rir:4}}});
+ assert.equal(wed.t.prescription(wed.t.session().exercises[0]).load,'50 lb');
+ const old={date:'2026-12-07',status:'complete',exercises:[
+   {name,effort:2,setsTarget:2,setData:[{weight:80,reps:15,done:true},{weight:80,reps:15,done:true}]},
+   {name:'EGYM Leg Curl',setData:[{outWeight:80,returnWeight:90,reps:12,done:true},{outWeight:200,returnWeight:220,reps:8,done:true,extra:true}]}]};
+ const prefs={...base,pupfit_workout_sessions_v2:{old},[key]:{step:5}};
+ const full=run(date,prefs);
+ assert.equal(full.t.prescription(full.t.session().exercises[0]).load,'85 lb');
+ assert.match(full.el('todayExercises').innerHTML,/80 out \/ 90 return/);
+ const light=run(date,{...prefs,pupfit_adaptive_recovery_v1:{[date]:{sleep:6,fatigue:6,sore:2}}});
+ assert.equal(light.t.prescription(light.t.session().exercises[0]).load,'80 lb');
+ const rest=run(date,{...prefs,pupfit_adaptive_recovery_v1:{[date]:{pain:true}}});
+ assert.equal(rest.t.prescription(e).load,'Rest today');
 }
 console.log('All regression checks passed.');

@@ -181,3 +181,15 @@ details details {margin-top:10px}
  #dailyFields {gap:6px}
  #checkForm label {font-size:.77rem}
 }
+
+.loadPlan {border-radius:16px;margin:14px 0 6px;padding:15px;background:linear-gradient(115deg,#352c50,#222f50);border:1px solid #b5a6fb36}
+.loadValue {color:var(--mint);font-weight:800;font-size:clamp(1.28rem,5.5vw,1.65rem);letter-spacing:-.03em;line-height:1.15;margin:10px 0 5px}
+.loadPlan b {font-size:.92rem}
+.loadPlan p,.loadSetup p {font-size:.84rem;line-height:1.45;margin-top:7px}
+.loadPlan button {background:#9eecd7;color:#122634}
+.loadSetup {border-bottom:1px solid var(--line)}
+.loadSetup summary {color:var(--pink)}
+.trialRow {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trialRow label {margin-bottom:0}
+#loadError {color:#ffc5a6;margin-top:6px}
+#machineFold .tiny {font-size:.86rem;margin:4px 0}

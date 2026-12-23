@@ -118,6 +118,15 @@ Saturday gym day: 20–30 minutes total, light technique and mobility. Leave at 
 
 Sunday: no machine lifting; optional conversational long run or walk. Four main lifting days (Monday–Thursday); Friday and Saturday are optional, light sessions that protect Sunday. Prioritize progressive overload over extra sets.
 
+## How to get a working weight
+
+Open any exercise. The card shows working sets, reps, rest and the next load. **Find my working weight** uses the pounds, reps and clean reps left from a practice set or recent set on that exact machine. Enter the smallest jump on the stack, or the total change across both sides on a plate machine. A practice entry never counts as a completed set.
+
+- On a new machine, start at the lightest setting or with no plates added. Even an empty machine can be heavy. Ask staff for setup help and switch if it feels too heavy or painful.
+- When a target is available, tap **Use … lb for next set** to fill only the next blank weight field. Record the reps you actually do. A short set can lower the next target. Rate effort before finishing the last set.
+- Reaching the top of the range across all prescribed sets with at least two good reps left can earn an increase. Adding a working set keeps the previous weight steady. Light practice has separate history. If a suggested setting is unavailable, use the next lower setting. The calendar shows estimates and Workout updates them on the day.
+- EGYM determines its own weight. The last out and return readings are displayed for reference. Assisted pull-ups also use separate guidance because increasing assistance reduces difficulty.
+
 ## Progression
 Warm up 5–10 minutes, then lighter practice sets. Start with two working sets if adapting; the app uses introductory volume for the first three logged lifting sessions. Extend introductory volume if needed. Aim for 2–3 reps in reserve, rest 2–3 minutes for compounds and 90–120 seconds for accessories. When every set reaches the upper rep target at the same load with at least two reps left, use the smallest available increase. EGYM follows calibrated resistance; never override programmed loads. If recovery declines, reduce sets or rest. Never make up missed sets.
 
