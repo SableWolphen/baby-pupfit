@@ -82,7 +82,13 @@ for (const date of week) {
   const ex = (name, setsTarget = 3, min = 8, max = 12, size = 'big') => ({ name, setsTarget, min, max, size });
   let r = run('2026-09-28');
   assert.equal(r.t.prescription(ex('EGYM Leg Press')).load, 'EGYM calibrated');
-  assert.equal(r.t.prescription(ex('Lat Pulldown')).load, 'Lowest pin or 0 lb added');
+  assert.equal(r.t.prescription(ex('Lat Pulldown')).weight,20);
+  assert.equal(r.t.prescription(ex('Unlisted machine')).load,'Lowest pin or 0 lb added');
+  assert.equal(r.t.prescription(ex('Horizontal Hack Squat')).weight,0);
+  assert.equal(r.t.prescription(ex('ISO-Lateral Lat Pulldown')).load,'10 lb added total');
+  assert.equal(r.t.prescription(ex('Glute Kickback Machine')).load,'10 lb per leg');
+  assert.match(r.t.prescription(ex('EGYM Leg Press')).text,/seated weight stack.*50 lb/);
+  assert.equal(r.t.prescription(ex('EGYM Leg Press')).weight,undefined);
 
   const doneSets = (w, reps) => Array.from({ length: 3 }, () => ({ weight: w, reps, done: true }));
   const seedSession = exercises => ({
@@ -552,6 +558,7 @@ for (const date of week) {
  assert.equal(s.technique,true);
  assert.ok(s.exercises.every(e=>e.size==='small'&&e.setsTarget<=2));
  assert.equal(r.t.prescription(s.exercises[0]).action,'Technique');
+ assert.equal(r.t.prescription(s.exercises[0]).weight,10);
  assert.ok(p[4].ex.some(([n])=>n==='Horizontal Hack Squat'));
  assert.ok(p[4].ex.some(([n])=>n==='Glute Kickback Machine'));
  assert.match(p[5].name,/Upper/);
@@ -573,7 +580,7 @@ for (const date of week) {
  history[s.id]=s;
  const next=run('2026-12-14',{...prefs,pupfit_workout_sessions_v2:history});
  assert.ok(next.t.session().exercises.every(e=>e.setsTarget<=2));
- assert.equal(next.t.prescription(next.t.session().exercises[3]).action,'Calibrate today');
+ assert.equal(next.t.prescription(next.t.session().exercises[3]).weight,20);
  assert.equal(next.ctx.window.PUPFIT_ADAPTIVE.history(history,s.exercises[0].name,'2026-12-14').length,0);
  const check=r.ctx.window.PUPFIT_CHECK;
  const stats=check.summary({

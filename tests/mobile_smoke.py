@@ -263,7 +263,7 @@ def keyboard_and_offline(browser, url, errors, server):
     assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
     page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate('caches.keys()') == ['pupfit-v62']
+    assert page.evaluate('caches.keys()') == ['pupfit-v63']
     # Chromium can still send service-worker fetches despite browser offline emulation.
     # This is deliberately the final test: take the origin completely offline.
     server.shutdown()
@@ -375,7 +375,11 @@ def guides(browser, url, errors):
 def weight_targets(browser, url, errors):
     page = open_app(browser, url, errors, '2026-12-10', width=320, preferences={'pupfit_split_v1': None})
     page.locator('#start').click()
-    assert 'Lowest pin' in page.locator('.loadPlan').inner_text()
+    assert '20 lb added total' in page.locator('.loadPlan').inner_text()
+    page.locator('#applyWeight').click()
+    assert page.locator('[data-w="0"]').input_value() == '20'
+    assert page.locator('[data-d="0"]').get_attribute('aria-pressed') == 'false'
+    page.locator('[data-w="0"]').fill('')
     page.locator('#getLoad').click()
     assert 'Enter' in page.locator('#loadError').inner_text()
     page.locator('#trialWeight').fill('80')
@@ -383,7 +387,7 @@ def weight_targets(browser, url, errors):
     page.locator('#trialRir').select_option('2')
     page.locator('#loadStep').fill('5')
     page.locator('#getLoad').click()
-    assert storage(page) == {}
+    assert page.locator('[data-d="0"]').get_attribute('aria-pressed') == 'false'
     assert '2 sets × 10–15 reps' in page.locator('.loadPlan').inner_text()
     assert '80 lb' in page.locator('#applyWeight').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -406,7 +410,9 @@ def weight_targets(browser, url, errors):
     assert page.locator('[data-w="1"]').input_value() == '75'
     assert page.locator('[data-w="0"]').input_value() == '80'
     page.locator('#next').click()
-    assert 'Lowest pin' in page.locator('.loadPlan').inner_text()
+    assert '0 lb added total' in page.locator('.loadPlan').inner_text()
+    page.locator('#applyWeight').click()
+    assert page.locator('[data-w="0"]').input_value() == '0'
     page.locator('#next').click()
     assert 'EGYM' in page.locator('.loadPlan').inner_text()
     assert not page.locator('#applyWeight').count()

@@ -68,7 +68,7 @@ function progression(ex,previous,day,priorDate,state,trendState,step){
    ['ready','unknown'].includes(state.level)&&trendState!=='down';
  const direction=tooHard||stale?-1:canIncrease?1:0;
  const load=nextLoad(last,direction,step,ex.size);
- return {load,action:direction<0?'Reduce':load>last?'Increase':'Repeat',stale,previous:last};
+ return {load,readyForTrial:direction>0&&load===last,action:direction<0?'Reduce':load>last?'Increase':'Repeat',stale,previous:last};
 }
 function baseline(entry,ex){
  if(!entry||/^EGYM /.test(ex.name))return null;

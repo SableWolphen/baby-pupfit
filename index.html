@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070812"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Baby PupFit</title>
-<link rel="stylesheet" href="workout.css?v=62">
+<link rel="stylesheet" href="workout.css?v=63">
 </head>
 <body>
 <main class="wrap">
@@ -333,6 +333,29 @@ function loadSettings(e,practice){
  const value=adaptiveRead(loadKey(e,practice));
  return {step:Number(value.step)>=.5&&Number(value.step)<=200?Number(value.step):null,trial:value.trial};
 }
+// Trial settings only. Logged sets, practice checks and saved baselines take priority.
+const stackAlternatives={
+ 'EGYM Leg Press':50,'EGYM Leg Curl':20,'EGYM Leg Extension':20,'EGYM Row':20,
+ 'EGYM Chest Press':15,'EGYM Biceps Curl':10,'EGYM Triceps Press':15
+};
+function firstTry(name,light){
+ const entries=[
+   [/^Booty Builder Hip Thrust$/i,20,10,'added'],
+   [/^ISO-Lateral Lat Pulldown$/i,10,5,'added'],
+   [/Hack Squat|45-Degree Leg Press|Pendulum Squat|Smith Machine Hip Thrust|ISO-Lateral Shoulder Press|Leg Press Calf Press/i,0,0,'added'],
+   [/Abduction|Calf Raise|Lat Pulldown|Row Machine|Leg Curl|Leg Extension/i,20,10],
+   [/Adduction|Ab Crunch|Cable Crunch|Chest Press|Triceps/i,15,10],
+   [/Kickback|Rear-Delt|Face Pull|Biceps Curl|Chest Fly|Shoulder Press/i,10,5],
+   [/Lateral Raise/i,5,5]
+ ];
+ const match=entries.find(([pattern])=>pattern.test(name));
+ if(!match)return null;
+ const weight=match[light?2:1],plates=match[3]==='added';
+ const suffix=plates?' added total':/kickback/i.test(name)?' per leg':'';
+ const detail=plates?(weight?'On two loading arms, use '+weight/2+' lb per side. ':'The empty machine already has resistance. '):
+   'Use the pin setting or total added plates. ';
+ return {weight,load:weight+' lb'+suffix,detail};
+}
 function prescription(e,day=today){
  const current=day===today,sd=new Date(day+'T12:00:00').getDay();
  const practice=current?!!sessions[id()]?.technique:!!plans[sd]?.technique;
@@ -347,8 +370,10 @@ function prescription(e,day=today){
    const pair=rows=>rows.filter(r=>!r.extra&&(Number(r.outWeight)>0||Number(r.returnWeight)>0)).at(-1);
    const here=pair(done),last=here||pair(prior?loggedSets(prior.exercise):[]);
    const labels=[Number(last?.outWeight)>0?Number(last.outWeight)+' out':'',Number(last?.returnWeight)>0?Number(last.returnWeight)+' return':''].filter(Boolean);
+   const alt=stackAlternatives[e.name];
+   const fallback=!last&&alt?' On a regular '+(e.name==='EGYM Leg Press'?'seated ':'')+'weight stack instead? Warm up at the lowest pin. If easy, try '+(light?Math.floor(alt/10)*5:alt)+' lb. '+(practice?'Leave 4 reps in reserve.':light?'Leave 3 reps in reserve.':'Leave 2–3 reps in reserve.'):'';
    return {load:labels.join(' / ')||'EGYM calibrated',action:here?'This session':last?'Last logged':'Follow EGYM',
-     text:'Use the resistance and reps on the EGYM screen. Log both readings in lb when shown. Earlier readings are for comparison only.'};
+     text:'Use the resistance and reps on the EGYM screen. Log both readings in lb when shown. Earlier readings are for comparison only.'+fallback};
  }
  const beginner=window.PUPFIT_BEGINNER?.get(e.name);
  if(beginner&&/Bodyweight/i.test(beginner.load))return{load:'Bodyweight',action:'Learn technique',text:beginner.load+' Log reps only.'};
@@ -385,6 +410,7 @@ function prescription(e,day=today){
      const message=result.stale?'Over three weeks since your last set. Recheck with a warm-up.':
        action==='Increase'?'All prior sets reached the top of the range with reps left.':
        action==='Reduce'?'Try a lighter setting and rebuild clean reps.':
+       result.readyForTrial?'Your smallest jump is large relative to the last weight. If comfortable, test it as a practice set before changing your working weight.':
        light?'Keep the effort easy. Go lighter if needed.':'Add a clean rep when you can before moving up.';
      return target(load,action,'Last time '+previous+' lb. '+message);
    }
@@ -392,6 +418,10 @@ function prescription(e,day=today){
  const base=!practice&&adaptive.baseline(adaptiveRead('pupfit_strength_baseline_v1')[e.name],e);
  if(base)return target(parseFloat(base.load),'Baseline','Based on your saved starting set.');
  if(beginner)return {load:'Start light',action:'Learn technique',text:beginner.load+' Leave 3–4 clean reps in reserve.'};
+ const first=firstTry(e.name,light);
+ if(first)return {weight:first.weight,load:first.load,action:practice?'Technique':'First try',step,setup:true,
+   text:(first.weight?'Warm up at the lowest pin or with no added plates. Only try this weight if that feels easy. ':'')+
+     first.detail+cue+' Go lighter if needed. Stop if it hurts.'};
  const start='Lowest pin or 0 lb added';
  return {load:start,action:practice?'Technique':'Calibrate today',step,setup:true,
    text:'Warm up first. Try '+e.min+' controlled reps at the lightest setting or with no added plates. The machine itself has resistance. '+cue+' Stop if it hurts.'};
@@ -399,14 +429,14 @@ function prescription(e,day=today){
 function weightLabel(e,rx){
  if(rx.action==='Recovery')return rx.load;
  if(egym(e.name))return rx.load==='EGYM calibrated'?'Use EGYM screen':rx.action+' · '+rx.load+' (lb) · Follow EGYM';
- if(rx.setup)return 'Warm-up · '+rx.load;
+ if(rx.setup&&rx.weight==null)return 'Warm-up · '+rx.load;
  return rx.weight!=null?rx.action+' · '+rx.load:rx.load;
 }
 function loadPanel(e,rx){
  if(e.skipped)return '<div class="smart">Skipped · Undo skip to train this movement.</div>';
  if(completed(e))return '<div class="smart">Working sets complete · '+safeText(savedExerciseText(e))+'</div>';
  const smart=egym(e.name),done=loggedSets(e).filter(r=>!r.extra).length;
- const label=smart?'Use EGYM screen':rx.setup?'Warm-up first':rx.action;
+ const label=smart?'Use EGYM screen':rx.setup&&rx.weight==null?'Warm-up first':rx.action;
  const main=smart&&rx.load==='EGYM calibrated'?'Programmed weight':smart?rx.action+' · '+rx.load+' (lb)':rx.load;
  const manual=!smart&&Object.hasOwn(rx,'step');
  const canTry=manual&&!done;
