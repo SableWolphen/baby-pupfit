@@ -5,7 +5,8 @@
 const prefix='pupfit_checkin_v1_';
 const fields=[
  ['protein','Protein','g',0,1000,1],['steps','Steps','steps',0,200000,1],
- ['sleep','Sleep','h',0,24,0.1],['weight','Weight','lb',1,2000,0.1],
+ ['sleep','Sleep','h',0,24,0.1],['calories','Energy','kcal',0,30000,1],['carbs','Carbs','g',0,5000,1],['fat','Fat','g',0,3000,1],
+ ['weight','Weight','lb',1,2000,0.1],
  ['waist','Waist','in',1,250,0.1],['hips','Hips','in',1,250,0.1],['thigh','Mid-thigh','in',1,150,0.1]
 ];
 function validDate(date){
@@ -26,12 +27,12 @@ function summary(rows,today,shift){
  return fields.map(([key,label,unit],index)=>{
    const dates=days.filter(d=>rows[d][key]!=null);
    const latest=dates[0],value=rows[latest]?.[key];
-   if(index<3){
+   if(index<6){
      const recent=dates.filter(d=>d>=shift(today,-6));
      const avg=recent.length?recent.reduce((sum,d)=>sum+rows[d][key],0)/recent.length:null;
      return {key,label,unit,count:recent.length,avg:avg==null?null:Number(avg.toFixed(key==='sleep'?1:0))};
    }
-   const prior=latest&&dates.find(d=>d<=shift(latest,-14));
+   const prior=latest&&dates.find(d=>d<=shift(latest,-7));
    return {key,label,unit,latest,value,prior,change:prior?Number((value-rows[prior][key]).toFixed(1)):null};
  });
 }
@@ -53,7 +54,8 @@ function create({today,shift,shortDate,read}){
  const input=([key,label,unit,min,max,step])=>'<label>'+label+(key==='steps'?'':' ('+unit+')')+
    '<input type="number" id="log-'+key+'" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
  $('dailyFields').innerHTML=fields.slice(0,3).map(input).join('');
- $('measureFields').innerHTML=fields.slice(3).map(input).join('');
+ $('foodFields').innerHTML=fields.slice(3,6).map(input).join('');
+ $('measureFields').innerHTML=fields.slice(6).map(input).join('');
  function records(){
    const rows={};
    const merge=(d,row)=>{if(validDate(d)&&d<=today)rows[d]={...rows[d],...clean(row)}};
@@ -68,13 +70,18 @@ function create({today,shift,shortDate,read}){
    const rows=records(),stats=summary(rows,today,shift);
    $('averages').innerHTML=stats.slice(0,3).map(s=>'<div><span>'+s.label+'</span><b>'+
      (s.avg==null?'—':s.avg.toLocaleString()+(s.key==='steps'?'':' '+s.unit))+'</b><small>'+s.count+' of 7 days</small></div>').join('');
-   const measures=stats.slice(3).filter(s=>s.latest);
+   const food=stats.slice(3,6).filter(x=>x.count);
+   $('foodStats').innerHTML=food.map(x=>'<div class="stat"><span>'+x.label+' · '+x.count+' logged days</span><b>'+x.avg+' '+x.unit+'</b></div>').join('');
+   const protein=rows[today]?.protein;
+   $('proteinToday').textContent=protein==null?'Add today’s protein to see progress toward 130 g.':
+     protein+' g today · '+(protein>=130?'130 g reference reached':(130-protein)+' g to the 130 g reference');
+   const measures=stats.slice(6).filter(s=>s.latest);
    $('changes').innerHTML=measures.map(s=>{
-     const delta=s.prior?(s.change>0?'+':'')+s.change+' '+s.unit+' since '+shortDate(s.prior):'Compare entries 14+ days apart';
+     const delta=s.prior?(s.change>0?'+':'')+s.change+' '+s.unit+' since '+shortDate(s.prior):'Compare entries 7+ days apart';
      return '<div class="stat"><div><b>'+s.label+'</b><span class="tiny"> · '+shortDate(s.latest)+'</span><div class="tiny">'+delta+'</div></div><b>'+s.value+' '+s.unit+'</b></div>';
    }).join('')||'<p class="sub">Add any measurements below to start. Each one has its own baseline.</p>';
-   const last=measures.filter(s=>s.key!=='weight').map(s=>s.latest).sort().at(-1);
-   $('measureDue').textContent=!last?'Optional every two weeks':shift(last,14)<=today?'Ready for another optional check':'Next check around '+shortDate(shift(last,14));
+   const last=measures.filter(s=>s.key!=='weight').map(s=>s.latest).sort()[0];
+   $('measureDue').textContent=!last?'Optional weekly check':shift(last,7)<=today?'Ready for another optional check':'Next check around '+shortDate(shift(last,7));
    const history=Object.keys(rows).filter(d=>Object.keys(rows[d]).length).sort().reverse();
    $('entryList').innerHTML=history.map(d=>'<button type="button" data-entry="'+d+'"><b>'+shortDate(d)+' · '+d.slice(0,4)+'</b><span class="tiny">'+
      fields.filter(([key])=>rows[d][key]!=null).map(([key,label,unit])=>label+' '+rows[d][key]+(key==='steps'?'':' '+unit)).join(' · ')+'</span></button>').join('')||'<p class="sub">No entries yet.</p>';

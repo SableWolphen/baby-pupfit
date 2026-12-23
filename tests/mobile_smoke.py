@@ -263,7 +263,7 @@ def keyboard_and_offline(browser, url, errors, server):
     assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
     page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate('caches.keys()') == ['pupfit-v64']
+    assert page.evaluate('caches.keys()') == ['pupfit-v65']
     # Chromium can still send service-worker fetches despite browser offline emulation.
     # This is deliberately the final test: take the origin completely offline.
     server.shutdown()
@@ -311,10 +311,14 @@ def check_ins(browser, url, errors, directory):
     page.locator('[data-week="2026-12-11"]').click()
     assert 'Upper body + core' in page.locator('#dayDetail').inner_text()
     select(page, 'progressSec')
-    for field, value in [('hips', '40.5'), ('waist', '33'), ('thigh', '21'), ('protein', '130'), ('sleep', '7.5')]:
+    assert 'Glute training' in page.locator('#weekCoach').inner_text()
+    page.locator('.nutrition summary').click()
+    for field, value in [('carbs','210'),('calories','2200'),('fat','75'),('hips', '40.5'), ('waist', '33'), ('thigh', '21'), ('protein', '130'), ('sleep', '7.5')]:
         page.locator('#log-'+field).fill(value)
     submit = page.locator('#checkForm button[type=submit]')
     submit.click()
+    assert '2200 kcal' in page.locator('#foodStats').inner_text()
+    assert '130 g today' in page.locator('#proteinToday').inner_text()
     assert '+0.5 in since Nov 26' in page.locator('#changes').inner_text()
     assert '-1 in since Nov 26' in page.locator('#changes').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -344,6 +348,7 @@ def check_ins(browser, url, errors, directory):
     with page.expect_navigation():
         page.locator('#importFile').set_input_files(path)
     select(page, 'progressSec')
+    assert page.locator('#log-carbs').input_value() == '210'
     assert '135 g' in page.locator('#averages').inner_text()
     assert page.locator('#log-hips').input_value() == '40.5'
     page.locator('#removeEntry').click()
@@ -389,6 +394,7 @@ def weight_targets(browser, url, errors):
     page.locator('#getLoad').click()
     assert page.locator('[data-d="0"]').get_attribute('aria-pressed') == 'false'
     assert '2 sets × 10–15 reps' in page.locator('.loadPlan').inner_text()
+    assert 'Set 1 goal · 10 reps' in page.locator('.loadPlan').inner_text()
     assert '80 lb' in page.locator('#applyWeight').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.reload()

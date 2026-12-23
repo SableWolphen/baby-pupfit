@@ -589,7 +589,7 @@ for (const date of week) {
  },'2026-12-09',r.ctx.window.PUPFIT_RUNNING.shift);
  assert.equal(stats[0].avg,135);
  assert.equal(stats[0].count,2);
- assert.equal(stats.find(x=>x.key==='waist').change,-1);
+ assert.equal(stats.find(x=>x.key==='waist').change,-0.5);
  assert.equal(stats.find(x=>x.key==='hips').change,null);
  assert.equal(check.validDate('2026-02-29'),false);
  assert.deepEqual(Object.keys(check.clean({sleep:25,thigh:-1,protein:140,steps:'hidden'})),['protein']);
@@ -656,5 +656,27 @@ for (const date of week) {
    }
  }
  assert.equal(demos.size,26);
+}
+{
+ const r=run('2026-12-10',{pupfit_split_v1:'"mixed"'});
+ const a=r.ctx.window.PUPFIT_ADAPTIVE;
+ const ex={name:'Booty Builder Hip Thrust',min:10,max:12,size:'big',setsTarget:2};
+ const prev={...ex,effort:2,setData:[12,12].map(reps=>({done:true,reps,weight:20}))};
+ const rx={weight:20,largeJump:true,action:'Repeat'},state={level:'ready'};
+ const goals=(data,light=false)=>Array.from(a.targets(ex,data,rx,state,light));
+ assert.deepEqual(goals(prev),[13,12]);
+ assert.deepEqual(goals(prev,true),[12,12]);
+ assert.deepEqual(goals({...prev,effort:null}),[12,12]);
+ assert.deepEqual(goals({...prev,setData:prev.setData.map(x=>({...x,reps:14}))}),[14,14]);
+ assert.deepEqual(goals({...prev,setData:[prev.setData[0],{...prev.setData[1],reps:10}]}),[12,11]);
+ const sessions=['2026-11-19','2026-11-26','2026-12-03','2026-12-07'].map(date=>({date,status:'complete',exercises:[prev]}));
+ assert.ok(a.stalled(sessions,ex.name,'2026-12-10'));
+ assert.ok(!a.stalled(sessions.slice(1),ex.name,'2026-12-10'));
+ sessions.push({date:'2026-12-09',technique:true,exercises:[prev]});
+ sessions.push({date:'2026-12-10',exercises:[{...prev,name:'Horizontal Hack Squat',setData:[...prev.setData,{done:true,reps:3,extra:true}]},{...prev,skipped:true}]});
+ const vol=a.volume(sessions,'2026-12-07','2026-12-10');
+ assert.deepEqual([vol.direct,vol.compound,vol.practice,vol.extras,vol.days],[2,2,2,1,3]);
+ const rest=run('2026-12-10',{pupfit_split_v1:'"mixed"','pupfit_checkin_v1_2026-12-10':{sleep:4}});
+ assert.match(rest.el('todayCard').innerHTML,/Rest today/);
 }
 console.log('All regression checks passed.');

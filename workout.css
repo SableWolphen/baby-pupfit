@@ -204,3 +204,10 @@ details details {margin-top:10px}
 .guide .lift b {text-align:right;max-width:46%;white-space:normal}
 .formHelp {margin:12px 0}.formHelp summary {font-weight:750}
 .bodySets .sethead,.bodySets .set {grid-template-columns:22px minmax(0,1fr) 44px}
+.coachTip{background:#92e9cc0c;color:var(--mint);padding:10px 12px;border-left:3px solid var(--mint);border-radius:0 10px 10px 0;margin:12px 0;font-size:14px}
+.coachTip .tiny{display:block;margin-top:4px}
+.nutrition{margin:8px 0}
+#foodFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#weekCoach .stat span{flex:1}
+#weekCoach .stat b{white-space:nowrap}
+#weekCoach p{overflow-wrap:anywhere}

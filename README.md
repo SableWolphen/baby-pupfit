@@ -135,7 +135,7 @@ Sunday: no machine lifting; optional conversational long run or walk. Four main 
 
 ## How to get a working weight
 
-Open any exercise. The card shows working sets, reps, rest and the next load. **Find my working weight** uses the pounds, reps and clean reps left from a practice set or recent set on that exact machine. Enter the smallest jump on the stack, or the total change across both sides on a plate machine. A practice entry never counts as a completed set.
+Open any exercise. The card shows working sets, reps, rest and the next load. **Personalize my starting weight** uses the pounds, reps and clean reps left from a practice set or recent set on that exact machine. Enter the smallest jump on the stack, or the total change across both sides on a plate machine. A practice entry never counts as a completed set.
 
 - On a new machine, start at the lightest setting or with no plates added. Even an empty machine can be heavy. **First try** gives a sample load in pounds for the planned manual machines if that warm-up feels easy. Plate amounts are totals across both sides. Use the EGYM screen on smart machines. The separate weight stack suggestions apply only to conventional alternatives. Ask staff for setup help and switch if it feels too heavy or painful.
 - When a target is available, tap **Use … lb for next set** to fill only the next blank weight field. Record the reps you actually do. A short set can lower the next target. Rate effort before finishing the last set.
@@ -152,7 +152,11 @@ Warm up 5–10 minutes, then lighter practice sets. Start with two working sets 
 - **Workout:** start or continue today’s exercises. Use **All exercises** to jump to a machine. Log real reps and loads, mark sets done, or save early. Completed sessions are read-only. **Adjust workout** changes available time or focus and offers a recovery check. Logged sets stay intact. Stop if something hurts; no catch-up sets.
 - **Calendar:** pick a date for a saved workout, prior runs, or a preview. Arrow keys move between dates. Tap the header date to jump back to today. Saturday and Sunday are optional.
 
-- **Progress** shows seven-day averages for logged protein, steps and sleep. Add or edit a dated entry, with optional weight, waist, hip and mid-thigh measurements. Each metric compares its latest reading with the closest reading at least 14 days earlier. A check-in never changes a workout by itself. Use the recovery check to adjust training.
+- **Progress** shows seven-day averages for logged protein, steps and sleep. Add or edit a dated entry, with optional weight, waist, hip and mid-thigh measurements. Each metric compares its latest reading with the closest reading at least seven days earlier. Optional daily calories, carbohydrates and fat have separate seven-day averages. Today’s sleep can lower training volume or prompt rest unless a separate recovery check supplies sleep.
+
+**Weekly coaching** counts logged working sets once, keeping direct glute work, compound lifts, light practice and extras separate. Compare the week so far with the last full week. Four comparable workouts with identical load, set count and total reps and no improvement in estimated reps left trigger a possible plateau note. This is a prompt to review form and recovery.
+
+**Set goals** use completed reps on the same equipment. With sufficient reps left and no change in weight or sets, add one rep to a lower-rep set. When the smallest available increment exceeds the 10% limit, keep the weight and work up to two extra reps per set before reassessing. Preview estimates can change with recovery. Bodyweight, time, assisted pull-ups and EGYM use their own instructions.
 
 ### 4-week strength check
 

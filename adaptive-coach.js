@@ -14,6 +14,7 @@ function recovery(records,day){
 function history(sessions,name,day){
  return Object.values(sessions||{}).filter(s=>s&&!s.technique&&s.date<day&&s.date>=shift(day,-42)&&['complete','partial'].includes(s.status)).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>{
  const e=(s.exercises||[]).find(x=>x.name===name&&!x.skipped);if(!e)return [];
+ if(/assisted pull-up/i.test(name))return [];
  const smart=/^EGYM /.test(name),rows=(e.setData||[]).filter(x=>!x.extra&&x.done&&number(x.reps)>0&&(smart?number(x.outWeight)>0&&number(x.returnWeight)>0:number(x.weight)>0));
  if(!rows.length)return [];
  const score=Math.max(...rows.map(x=>(smart?number(x.outWeight):number(x.weight))*(1+Math.min(20,number(x.reps))/30)));
@@ -77,5 +78,46 @@ function baseline(entry,ex){
  const load=Math.max(.5,Math.floor(w*(reps<ex.min||rir<2?.95:1)*2)/2);
  return {load:load+' lb',action:'Baseline',text:'Based on your entered working set, start around '+load+' lb or the next lower available stack setting. Use clean reps and leave 2–3 in reserve.'};
 }
-root.PUPFIT_ADAPTIVE={recovery,history,trend,sets,performance,baseline,progression,nextLoad};
+// Add one rep to one set at a time. Never raise reps and load together.
+function targets(ex,previous,rx,state,practice=false){
+ const count=ex.setsTarget,low=ex.min,high=ex.max;
+ const base=Array(count).fill(low);
+ if(!previous||!['Repeat','Increase'].includes(rx.action)||rx.weight==null||rx.action==='Increase')return base;
+ const rows=(previous.setData||[]).filter(x=>x.done&&!x.extra&&number(x.reps)>0);
+ if(!rows.length||!rows.every(x=>number(x.weight)===rx.weight))return base;
+ const ready=!practice&&['unknown','ready'].includes(state.level)&&previous.effort>=2&&rows.length===count;
+ const cap=high+(ready&&rx.largeJump?2:0);
+ const reps=base.map((_,i)=>Math.max(low,Math.min(cap,Number(rows[i]?.reps)||low)));
+ if(ready&&rows.every(x=>Number(x.reps)>=low)){
+   const smallest=Math.min(...reps);
+   if(smallest<cap)reps[reps.indexOf(smallest)]++;
+ }
+ return reps;
+}
+function stalled(sessions,name,day){
+ if(/assisted|^EGYM /i.test(name))return false;
+ const h=history(sessions,name,day).slice(0,4);
+ if(h.length!==4||h.some(x=>x.smart||!x.target||x.rows.length!==x.target||x.target!==h[0].target))return false;
+ const totals=h.map(x=>x.rows.reduce((n,r)=>n+Number(r.reps),0));
+ return h.every(x=>x.rows.every(r=>number(r.weight)===number(h[0].rows[0].weight)))&&
+   Math.max(...totals)===Math.min(...totals)&&!h.some(x=>x.effort==null)&&h[0].effort<=h[3].effort;
+}
+function volume(sessions,start,end){
+ const out={direct:0,compound:0,practice:0,extras:0,days:new Set()};
+ for(const s of Object.values(sessions)){
+   if(!s?.date||s.date<start||s.date>end||s.status==='skipped')continue;
+   for(const e of s.exercises||[]){
+     if(e.skipped)continue;
+     const rows=(e.setData||[]).filter(r=>r.done&&number(r.reps)>0);
+     if(!rows.length)continue;
+     out.days.add(s.date);
+     const group=/hip thrust|glute bridge|kickback|hip abduction|side-lying leg raise/i.test(e.name)?'direct':
+       /leg press(?! calf)|squat|romanian deadlift|step-up/i.test(e.name)?'compound':null;
+     if(!group)continue;
+     for(const r of rows)out[s.technique?'practice':r.extra?'extras':group]++;
+   }
+ }
+ return {...out,days:out.days.size};
+}
+root.PUPFIT_ADAPTIVE={targets,stalled,volume,recovery,history,trend,sets,performance,baseline,progression,nextLoad};
 })(typeof window!=='undefined'?window:globalThis);
