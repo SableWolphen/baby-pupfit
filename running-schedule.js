@@ -9,7 +9,7 @@ function days(a,b){return Math.round((Date.parse(a)-Date.parse(b))/86400000)}
 function weekFor(date){const s=read();return validDate(s.start)?Math.max(0,Math.floor(days(date,s.start)/7)):0}
 function target(date,s=read(),state={level:'unknown'}){if(!validDate(date))return null;const d=new Date(date+'T12:00:00').getDay(),hybrid=s.enabled===true,race=validDate(s.race)?days(s.race,date):null;
 if(state.level==='rest')return{title:'Recovery first',description:'Rest today; do not make up missed mileage.',hold:true};
-if(!hybrid){if(d===0)return{title:'Sunday long run',description:'Use your established comfortable long-run distance at conversational pace; shorten or rest if needed.',miles:null};if(d===1||d===3)return{title:'Optional easy cardio',description:'15–25 minutes conversational; skip if fatigued.'};return null}
+if(!hybrid){if(d===0)return{title:'Easy run or walk',description:'Keep a conversational pace. Shorten or rest if needed.',minutes:'20–35',miles:null};if(d===1||d===3)return{title:'Optional easy cardio',description:'15–25 minutes conversational; skip if fatigued.'};return null}
 if(race===-1)return{title:'Post-race recovery',description:'Rest or gentle movement if comfortable; no catch-up workouts.',hold:true};
 if(race===0)return{title:'Race day',description:'Half-marathon only if prepared and well; no automatic race readiness guarantee.',hold:true};
 if(d!==0&&d!==1&&d!==3)return null;

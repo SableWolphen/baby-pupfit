@@ -540,3 +540,57 @@ window.PUPFIT_FIVE = {
     "fiveDay": true
   }
 };
+
+// Two challenging lower days, with a short technique day before Thursday.
+// Share unchanged prescriptions with the alternating routine.
+window.PUPFIT_SHAPE = {
+  1: window.PUPFIT_FIVE[1],
+  2: window.PUPFIT_FIVE[2],
+  3: {
+    name: 'Lower B • Outer hips + inner thighs',
+    note: 'Light technique today. Leave 4 clean reps in reserve. Skip the leg work if sore so you feel fresh on Thursday.',
+    fiveDay: true, technique: true,
+    ex: [
+      ['Booty Builder Hip Abduction', 2, 15, 20, 'small'],
+      ['Hip Adduction Machine', 2, 12, 15, 'small'],
+      ['Ab Crunch Machine', 2, 10, 15, 'small']
+    ]
+  },
+  4: {
+    name: 'Lower C • Glutes + thighs',
+    note: 'Keep your back supported on squats. Pause at the top of each thrust. Leave 2–3 clean reps in reserve. Kickbacks are per leg.',
+    fiveDay: true,
+    ex: [
+      ['Booty Builder Hip Thrust', 3, 10, 15, 'big'],
+      ['Horizontal Hack Squat', 3, 8, 12, 'big'],
+      ['EGYM Leg Curl', 3, 10, 15, 'small'],
+      ['Glute Kickback Machine', 2, 12, 15, 'small'],
+      ['EGYM Leg Extension', 2, 10, 15, 'small'],
+      ['Standing Calf Raise', 2, 12, 20, 'small']
+    ]
+  },
+  5: {
+    name: 'Upper B • Upper body + core',
+    note: 'Use rear-delt mode. If comfortable, finish with 15–20 minutes of easy cycling or walking. Skip the cardio if your legs need rest.',
+    fiveDay: true,
+    ex: [
+      ['EGYM Row', 2, 10, 15, 'big'],
+      ['Ab Crunch Machine', 2, 10, 15, 'small'],
+      ['EGYM Chest Press', 2, 10, 15, 'big'],
+      ['Pec Fly / Rear-Delt Machine', 2, 12, 15, 'small'],
+      ['EGYM Triceps Press', 2, 10, 15, 'small']
+    ]
+  }
+};
+window.PUPFIT_SWAPS['Horizontal Hack Squat'] = ['EGYM Leg Press','45-Degree Leg Press','Pendulum Squat Machine'];
+window.PUPFIT_SWAPS['Hip Adduction Machine'] = ['Seated Hip Adduction Machine'];
+
+// Bookmarked guides, calendar exports and the logger share one schedule.
+window.PUPFIT_SCHEDULE = function(storage){
+  const saved=storage.getItem('pupfit_split_v1');
+  const classic=saved==='"classic"', alternating=saved==='"alternating"';
+  const plans=classic?window.PUPFIT_PLANS:alternating?window.PUPFIT_FIVE:window.PUPFIT_SHAPE;
+  const titles=Array.from({length:7},(_,d)=>plans[d]?.name.split(' • ').at(-1)||
+    (d===0?'Easy run, walk or rest':'Easy cardio or rest'));
+  return {plans,titles,classic,alternating};
+};

@@ -4,7 +4,7 @@ EōS machine/cable program for glute and thigh development, stronger arms and co
 
 ## Five-day machine plan (default)
 
-Choose the original four-day routine under **Adjust workout → Weekly schedule**. The selection stays on this device. A started workout keeps its logged movements. Use the weekly guide for the full prescription and the workout screen for recovery and time adjustments. The food guide illustrates a day around 130 g of protein. Adjust portions to individual needs.
+The default schedule has two main lower-body sessions and a light Wednesday. Under **Adjust workout → Weekly schedule**, choose Alternating for Monday, Wednesday and Friday legs, or Classic for Tuesday and Thursday legs. A started workout keeps its movements. The food guide includes an example day around 134 g of protein. Adjust portions to individual needs.
 
 ### Monday — Lower A • Glute strength
 
@@ -25,34 +25,34 @@ Keep ribs down on thrusts. Pause at the top without arching. Leave 2–3 good re
 
 Keep shoulders relaxed on rows and control the return on crunches.
 
-### Wednesday — Lower B • Outer hips + hamstrings
+### Wednesday — Lower B • Outer hips + inner thighs
 
-- Booty Builder Hip Abduction 2 × 12–20
+- Booty Builder Hip Abduction 2 × 15–20
+- Hip Adduction Machine 2 × 12–15
+- Ab Crunch Machine 2 × 10–15
+
+Light technique today. Leave 4 clean reps in reserve. Skip the leg work if sore so you feel fresh on Thursday.
+
+### Thursday — Lower C • Glutes + thighs
+
+- Booty Builder Hip Thrust 3 × 10–15
+- Horizontal Hack Squat 3 × 8–12
 - EGYM Leg Curl 3 × 10–15
 - Glute Kickback Machine 2 × 12–15
 - EGYM Leg Extension 2 × 10–15
+- Standing Calf Raise 2 × 12–20
 
-Lighter day. Keep hips steady on kickbacks. Match both sides and leave 3 reps in reserve.
+Keep your back supported on squats. Pause at the top of each thrust. Leave 2–3 clean reps in reserve. Kickbacks are per leg.
 
-### Thursday — Upper B • Core + easy cardio
+### Friday — Upper B • Upper body + core
 
-- ISO-Lateral Lat Pulldown 2 × 8–12
+- EGYM Row 2 × 10–15
+- Ab Crunch Machine 2 × 10–15
 - EGYM Chest Press 2 × 10–15
 - Pec Fly / Rear-Delt Machine 2 × 12–15
 - EGYM Triceps Press 2 × 10–15
-- Ab Crunch Machine 2 × 10–15
 
-Use rear-delt mode. Finish with 15–20 minutes of easy cycling or treadmill walking if comfortable.
-
-### Friday — Lower C • Glutes + thighs
-
-- EGYM Leg Press 3 × 10–15
-- Booty Builder Hip Thrust 2 × 10–15
-- EGYM Leg Extension 2 × 10–15
-- EGYM Leg Curl 2 × 10–15
-- Standing Calf Raise 2 × 12–20
-
-Keep heels planted and hips against the pad on presses. Stop before your pelvis rolls up.
+Use rear-delt mode. If comfortable, finish with 15–20 minutes of easy cycling or walking. Skip the cardio if your legs need rest.
 
 Saturday is optional walking or cycling. Sunday is an easy run, walk or rest.
 
@@ -123,20 +123,22 @@ Warm up 5–10 minutes, then lighter practice sets. Start with two working sets 
 
 ## Using the app
 
-[Open Baby PupFit](https://sablewolphen.github.io/baby-pupfit/). The app has two destinations.
+[Open Baby PupFit](https://sablewolphen.github.io/baby-pupfit/). Use the week strip to jump to a day in Calendar.
 
 - **Workout:** start or continue today’s exercises. Use **All exercises** to jump to a machine. Log real reps and loads, mark sets done, or save early. Completed sessions are read-only. **Adjust workout** changes available time or focus and offers a recovery check. Logged sets stay intact. Stop if something hurts; no catch-up sets.
 - **Calendar:** pick a date for a saved workout, prior runs, or a preview. Arrow keys move between dates. Tap the header date to jump back to today. Saturday and Sunday are optional.
 
+- **Progress** shows seven-day averages for logged protein, steps and sleep. Add or edit a dated entry, with optional weight, waist, hip and mid-thigh measurements. Each metric compares its latest reading with the closest reading at least 14 days earlier. A check-in never changes a workout by itself. Use the recovery check to adjust training.
+
 ### 4-week strength check
 
-On the default plan, compare Monday and Friday. On Classic, Tuesday and Thursday start with hip thrust and leg press, subject to substitutions and recovery. Start with comfortable working sets. Progress clean reps, then use the smallest appropriate load increase when eligible. Use the fourth week to compare first working sets on the same machine. Workout shows the current calendar week plus three earlier weeks. It excludes unfinished, skipped, extra and future sets. The check is a strength and consistency review, not a prediction of appearance. Smart machines show out and return resistance separately.
+On the default plan, compare Monday and Thursday. On Classic, Tuesday and Thursday start with hip thrust and leg press, subject to substitutions and recovery. Start with comfortable working sets. Progress clean reps, then use the smallest appropriate load increase when eligible. Use the fourth week to compare first working sets on the same machine. Progress shows the current calendar week plus three earlier weeks. It excludes unfinished, skipped, extra and future sets. The check is a strength and consistency review, not a prediction of appearance. Smart machines show out and return resistance separately.
 
 ### Local history
 
 **Calendar → Data backup & restore** exports existing `pupfit_*` data. Keep it private. Back up before changing devices or clearing site storage. Import adds missing sessions and keeps existing IDs. Opening or reviewing a workout does not write it. Old names and separate run records are preserved. Completed sessions remain read-only. If another tab saved the same workout, reload to review that copy before editing.
 
-The two-screen shell does not load legacy tracking panels or change their storage. Standalone pages remain in the repository for compatibility; Studio photos are not in a workout export.
+Progress reads previous local progress, physique and recomposition entries. New entries use separate keys per date so backups can restore missing dates without overwriting newer check-ins. Deleting a new entry leaves the older sources intact. Studio photos are excluded from workout exports.
 
 ### Regression checks
 

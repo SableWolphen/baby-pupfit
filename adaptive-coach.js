@@ -12,9 +12,9 @@ function recovery(records,day){
  return {pain,level:severe?'rest':caution?'light':complete?'ready':'unknown',message:pain?'Stop painful movements; seek care if pain persists or is severe.':severe?'Take a recovery day. If choosing to train, keep it very easy and stop if symptoms worsen.':caution?'Reduce unlogged sets and avoid increasing resistance today.':complete?'Follow the planned session if you feel well.':'Log sleep, fatigue and soreness to personalize today’s session.'};
 }
 function history(sessions,name,day){
- return Object.values(sessions||{}).filter(s=>s&&s.date<day&&s.date>=shift(day,-42)&&['complete','partial'].includes(s.status)).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>{
+ return Object.values(sessions||{}).filter(s=>s&&!s.technique&&s.date<day&&s.date>=shift(day,-42)&&['complete','partial'].includes(s.status)).sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>{
  const e=(s.exercises||[]).find(x=>x.name===name&&!x.skipped);if(!e)return [];
- const smart=/^EGYM /.test(name),rows=(e.setData||[]).filter(x=>x.done&&number(x.reps)>0&&(smart?number(x.outWeight)>0&&number(x.returnWeight)>0:number(x.weight)>0));
+ const smart=/^EGYM /.test(name),rows=(e.setData||[]).filter(x=>!x.extra&&x.done&&number(x.reps)>0&&(smart?number(x.outWeight)>0&&number(x.returnWeight)>0:number(x.weight)>0));
  if(!rows.length)return [];
  const score=Math.max(...rows.map(x=>(smart?number(x.outWeight):number(x.weight))*(1+Math.min(20,number(x.reps))/30)));
  return [{date:s.date,score,rows,effort:number(e.effort),target:e.setsTarget,smart}];

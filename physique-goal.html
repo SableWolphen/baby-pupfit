@@ -20,18 +20,18 @@ button{font:inherit;cursor:pointer}.btn{width:100%;min-height:48px;border:none;b
 @media(max-width:390px){.targets{gap:6px}.tile{padding:11px}.tile strong{font-size:1.08rem}.grid3{gap:5px}.metric strong{font-size:1rem}}
 </style><link rel="stylesheet" href="polish.css"></head><body class="pupfit-subpage pupfit-simple-page"><main class="wrap">
 <div class="top"><b>🐾 Baby <span style="color:#f5bbeb">PupFit</span></b><a class="back" href="./">← Workout tracker</a></div>
-<section class="card hero"><div class="eyebrow">Your 12-week focus</div><h1>🍑 Glutes + Six-Pack</h1><strong>Feminine athletic shape, at a sustainable pace.</strong><p class="muted">Age 32 · 5'8" · initial weight 175 lb · mostly sitting at work. Your goal: a more defined waist and abs, fuller glutes and thighs, and moderate upper-body definition. No hormones assumed.</p>
+<section class="card hero"><div class="eyebrow">Your 12-week focus</div><h1>🍑 Glutes, thighs and core</h1><strong>Feminine athletic shape, at a sustainable pace.</strong><p class="muted">Build stronger glutes, thighs and abs while maintaining upper-body strength.</p>
 <div class="note">Visible abs cannot be guaranteed in 12 weeks. Aim for measurable strength and waist changes without sacrificing muscle or recovery.</div></section>
 <section class="card"><h2>🎯 Your starting daily targets</h2><div class="targets">
-<div class="tile"><div class="eyebrow">Calories · trial</div><strong>2,000–2,150</strong><span class="small">Trial only; adjust from actual maintenance and recovery after 2–3 weeks</span></div>
-<div class="tile"><div class="eyebrow">Protein</div><strong>150 g</strong><span class="small">140–160 g is fine</span></div>
-<div class="tile"><div class="eyebrow">Fat</div><strong>60–70 g</strong><span class="small">Carbs fill remaining calories</span></div>
-<div class="tile"><div class="eyebrow">Steps</div><strong>6,000</strong><span class="small">Build toward 7–8k if comfortable</span></div></div>
-<p class="muted">These are provisional estimates, not a guaranteed deficit. If your average weight isn't gradually trending down after 2–3 weeks, adjust intake or activity modestly. If strength, mood or recovery falls, increase fuel or reduce the deficit.</p></section>
+<div class="tile"><div class="eyebrow">Food</div><strong>Maintenance</strong><span class="small">Adjust portions for energy and recovery</span></div>
+<div class="tile"><div class="eyebrow">Protein</div><strong>130–150 g</strong><span class="small">Adjust for your needs</span></div>
+<div class="tile"><div class="eyebrow">Sleep</div><strong>7–9 hours</strong><span class="small">Protect recovery between sessions</span></div>
+<div class="tile"><div class="eyebrow">Steps</div><strong>8,000–10,000</strong><span class="small">Build gradually if comfortable</span></div></div>
+<p class="muted">Compare strength and optional waist, hip and thigh measurements. Stable weight can be consistent with progress.</p></section>
 <section class="card" id="weeklyCoach"><div class="eyebrow">🐾 Smart Weekly Coach</div><h2 id="coachTitle" style="margin-top:8px">Gathering your baseline</h2><p class="muted" id="coachMessage">Log check-ins to get guidance based on two weeks of data.</p><div class="grid3"><div class="metric"><strong id="coachRate">—</strong><span>Weekly trend</span></div><div class="metric"><strong id="coachNutrition">—</strong><span>Avg calories / day logged</span></div><div class="metric"><strong id="coachSteps">—</strong><span>Avg logged steps</span></div></div><p class="small" id="coachConfidence">No automatic calorie changes. Trends are estimates and never diagnoses.</p></section><section class="card"><h2>📏 Log your progress</h2><div class="muted">Weigh under similar conditions when convenient. Weekly averages matter more than any single day. Waist is optional. Entries are stored only in this browser and included in the app's existing data backup.</div>
 <form id="checkin"><div class="fields" style="margin-top:13px">
 <div><label for="date">Date</label><input id="date" type="date" required></div>
-<div><label for="weight">Weight (lb)</label><input id="weight" type="number" min="60" max="600" step="0.1" placeholder="175"></div>
+<div><label for="weight">Weight (lb)</label><input id="weight" type="number" min="60" max="600" step="0.1"></div>
 <div><label for="waist">Waist (in) · optional</label><input id="waist" type="number" min="15" max="80" step="0.1" placeholder="At navel"></div>
 <div><label for="steps">Steps</label><input id="steps" type="number" min="0" max="100000" step="1" placeholder="6000"></div>
 <div><label for="calories">Calories eaten</label><input id="calories" type="number" min="0" max="10000" step="1" placeholder="2100"></div>
@@ -44,8 +44,12 @@ button{font:inherit;cursor:pointer}.btn{width:100%;min-height:48px;border:none;b
 <div class="small" style="margin-top:12px">Today's steps</div><div class="progress"><div id="stepFill" class="fill"></div></div>
 <div id="stepText" class="muted">Log steps to see your daily goal.</div>
 <div id="history"></div></section>
-<section class="card"><h2>🏋️ Weekly training priorities</h2><div class="line"><b>Monday</b><span>Glutes + hamstrings</span></div><div class="line"><b>Tuesday</b><span>Arms + weighted abs</span></div><div class="line"><b>Wednesday</b><span>Optional thighs + hips</span></div><div class="line"><b>Thursday</b><span>Arms + core</span></div><div class="line"><b>Friday</b><span>Glutes + weighted abs</span></div><div class="line"><b>Saturday</b><span>Rest</span></div><div class="line"><b>Sunday</b><span>Optional easy run</span></div></section>
-<section class="card"><h2>🗓️ 12-week roadmap</h2><ol class="list"><li><b>Weeks 1–2:</b> Establish food, steps and machine baselines. Log accurately and avoid rushing weights.</li><li><b>Weeks 3–6:</b> Progress hip thrust, leg press and weighted ab crunches while maintaining moderate fat loss.</li><li><b>Weeks 7–10:</b> Compare waist and seven-day weight averages, plus your training performance. Adjust only if needed.</li><li><b>Weeks 11–12:</b> Review results. Maintain, continue, or take a recovery-focused week as needed.</li></ol><p class="muted">A loss of roughly 0.5–1 lb weekly may be reasonable if you maintain performance; 163–169 lb after 12 weeks is a possible range, <b>not</b> a required weight or guarantee of visible abs.</p></section>
+<section class="card"><h2>🏋️ Weekly training priorities</h2><table><thead><tr><th>Day</th><th>Focus</th></tr></thead><tbody id="selectedWeek"></tbody></table><script src="plan.js"></script><script>
+{const {titles}=window.PUPFIT_SCHEDULE(localStorage);
+ document.getElementById('selectedWeek').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((day,i)=>
+   '<tr><td>'+day+'</td><td>'+titles[(i+1)%7]+'</td></tr>').join('')}
+</script></section>
+<section class="card"><h2>🗓️ 12-week roadmap</h2><ol class="list"><li><b>Weeks 1–2:</b> Establish food, steps and machine baselines. Log accurately and avoid rushing weights.</li><li><b>Weeks 3–6:</b> Progress hip thrust, leg press and weighted ab crunches as recovery allows.</li><li><b>Weeks 7–10:</b> Compare waist and seven-day weight averages, plus your training performance. Adjust only if needed.</li><li><b>Weeks 11–12:</b> Review results. Maintain, continue, or take a recovery-focused week as needed.</li></ol><p class="muted">Review strength and energy alongside measurements.</p></section>
 </main><script src="weekly-coach.js"></script><script>
 (()=>{'use strict';
 const key='pupfit_physique_checkins_v1', $=id=>document.getElementById(id), today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -60,7 +64,7 @@ function update(){updateCoach();
  const recent=weighted.filter(([d])=>d>=since),avg=recent.length?recent.reduce((sum,[d,r])=>sum+Number(r.weight),0)/recent.length:NaN;
  $('average').textContent=fmt(avg);$('change').textContent=last&&first?((last[1].weight-first[1].weight)>0?'+':'')+fmt(last[1].weight-first[1].weight)+' lb':'—';
  const waists=arr.filter(([d,r])=>Number(r.waist)>0);$('waistNow').textContent=waists.length?fmt(Number(waists[waists.length-1][1].waist)):'—';
- const st=Number((records[today()]||{}).steps),valid=Number.isFinite(st)&&st>0;$('stepFill').style.width=Math.min(100,st/6000*100)+'%';$('stepText').textContent=valid?st.toLocaleString()+' / 6,000 steps today':'Log steps to see your daily goal.';
+ const st=Number((records[today()]||{}).steps),valid=Number.isFinite(st)&&st>0;$('stepFill').style.width=Math.min(100,st/8000*100)+'%';$('stepText').textContent=valid?st.toLocaleString()+' / 8,000 steps today':'Log steps to see your daily goal.';
  $('history').innerHTML=arr.length?'<h2 style="margin-top:20px">Recent check-ins</h2>'+arr.slice(-8).reverse().map(([d,r])=>'<div class="line"><b>'+d+'</b><span>'+(r.weight?r.weight+' lb':'No weight')+(r.waist?' · '+r.waist+' in waist':'')+(r.steps?' · '+r.steps+' steps':'')+'</span></div>').join(''):'<p class="muted">Your check-in history will appear here.</p>'
 }
 $('date').addEventListener('change',loadDay);

@@ -51,6 +51,8 @@ function run(date, seed = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('plan.js', 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync('check-in.js', 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync('beginner.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('adaptive-coach.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('running-schedule.js','utf8'),ctx);
   vm.runInContext(fs.readFileSync('sprint.js','utf8'),ctx);
@@ -222,7 +224,7 @@ for (const date of week) {
   assert.ok(fs.existsSync('polish.css'),'shared app stylesheet exists');
 
   assert.match(html,/href="workout\.css\?v=\d+"/);
-  assert.deepEqual([...html.matchAll(/data-tab="(.*?)"/g)].map(m=>m[1]),['workout','calendarSec']);
+  assert.deepEqual([...html.matchAll(/data-tab="(.*?)"/g)].map(m=>m[1]),['workout','calendarSec','progressSec']);
   assert.doesNotMatch(html,/<a\b|id="(?:growth|plan|today|personalBrief|dailyCare|stuffie|sprintHome|hybridToday|pelvicPanel)"/);
   assert.ok(html.includes('id="checkpoint"'));
   assert.ok(html.includes('id="backup"'));
@@ -302,7 +304,7 @@ for (const date of week) {
 // Introductory volume ends after three previously logged lifting sessions.
 {
  const sessions={};
- for(let i=0;i<3;i++)sessions['intro'+i]={id:'intro'+i,date:'2026-09-'+(20+i),dow:2,name:'Lower',status:'complete',exercises:[]};
+ for(let i=0;i<3;i++)sessions['intro'+i]={id:'intro'+i,date:'2026-09-'+(20+i),dow:2,name:'Lower',status:'complete',exercises:[{name:'Row',setData:[{done:true,reps:10}]}]};
  const two=run('2026-09-29',{pupfit_workout_sessions_v2:Object.fromEntries(Object.entries(sessions).slice(0,2))});
  assert.ok(two.t.session().exercises.every(e=>e.setsTarget<=2),'two prior sessions still introductory');
  const three=run('2026-09-29',{pupfit_workout_sessions_v2:sessions});
@@ -541,5 +543,48 @@ for (const date of week) {
  assert.match(r.el('liftHistory').innerHTML,/120\/135 × 11 reps/);
  assert.doesNotMatch(r.el('liftHistory').innerHTML,/400 lb|300 lb|100 lb|15 reps/);
  assert.match(r.el('phases').innerHTML,/Week 4/);
+}
+// The current five-day default protects Thursday and treats Wednesday as practice.
+{
+ const prefs={pupfit_split_v1:'"five"',pupfit_personal_coach_v1:{mode:'shape',minutes:60}};
+ const r=run('2026-12-09',prefs),p=r.t.plans,s=r.t.session();
+ assert.deepEqual(Object.keys(p),['1','2','3','4','5']);
+ assert.equal(s.technique,true);
+ assert.ok(s.exercises.every(e=>e.size==='small'&&e.setsTarget<=2));
+ assert.equal(r.t.prescription(s.exercises[0]).action,'Technique');
+ assert.ok(p[4].ex.some(([n])=>n==='Horizontal Hack Squat'));
+ assert.ok(p[4].ex.some(([n])=>n==='Glute Kickback Machine'));
+ assert.match(p[5].name,/Upper/);
+ assert.ok(!p[5].ex.some(([n])=>/leg|hip|squat/i.test(n)));
+ assert.ok(r.t.swaps['Horizontal Hack Squat'].includes('EGYM Leg Press'));
+ for(const day of Object.values(p))for(const [name] of day.ex){
+   assert.ok(fs.readFileSync('README.md','utf8').includes(name));
+   assert.doesNotMatch((r.t.swaps[name]||[]).join(' '),/Goblet|Dumbbell|Step-Up|Floor|Dead Bug|Side-Lying/);
+ }
+ const alternating=run('2026-12-10',{...prefs,pupfit_split_v1:'"alternating"'}).t.session();
+ alternating.exercises[0].setData[0]={weight:50,reps:10,done:true};
+ alternating.status='partial';
+ const kept=run('2026-12-10',{...prefs,pupfit_workout_sessions_v2:{[alternating.id]:alternating}});
+ assert.equal(JSON.stringify(kept.t.session()),JSON.stringify(alternating));
+ const history={};
+ for(let i=0;i<3;i++)history[i]={date:'2026-12-0'+(i+1),status:'complete',exercises:[{name:'Skipped',skipped:true,setData:[]}]};
+ s.status='complete';
+ s.exercises[0].setData[0]={weight:20,reps:20,done:true};
+ history[s.id]=s;
+ const next=run('2026-12-14',{...prefs,pupfit_workout_sessions_v2:history});
+ assert.ok(next.t.session().exercises.every(e=>e.setsTarget<=2));
+ assert.equal(next.t.prescription(next.t.session().exercises[3]).action,'Calibrate today');
+ assert.equal(next.ctx.window.PUPFIT_ADAPTIVE.history(history,s.exercises[0].name,'2026-12-14').length,0);
+ const check=r.ctx.window.PUPFIT_CHECK;
+ const stats=check.summary({
+   '2026-11-25':{waist:34,hips:40},'2026-11-26':{waist:33.5},'2026-12-02':{protein:95},
+   '2026-12-03':{protein:130},'2026-12-09':{protein:140,waist:33},'2026-12-10':{protein:200}
+ },'2026-12-09',r.ctx.window.PUPFIT_RUNNING.shift);
+ assert.equal(stats[0].avg,135);
+ assert.equal(stats[0].count,2);
+ assert.equal(stats.find(x=>x.key==='waist').change,-1);
+ assert.equal(stats.find(x=>x.key==='hips').change,null);
+ assert.equal(check.validDate('2026-02-29'),false);
+ assert.deepEqual(Object.keys(check.clean({sleep:25,thigh:-1,protein:140,steps:'hidden'})),['protein']);
 }
 console.log('All regression checks passed.');

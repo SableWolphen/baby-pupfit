@@ -59,7 +59,7 @@ def open_app(browser, url, errors, date, records=None, width=360, preferences=No
     page.clock.set_fixed_time(datetime.fromisoformat(date+'T12:00:00').replace(tzinfo=timezone.utc))
     page.goto(url + '/')
     assert page.locator('#todayCard').inner_text()
-    assert page.locator('nav button').all_text_contents() == ['Workout', 'Calendar']
+    assert page.locator('nav button').all_text_contents() == ['Workout', 'Calendar', 'Progress']
     assert page.locator('nav [aria-current="page"]').inner_text() == 'Workout'
     assert not page.locator('a').count(), 'removed screens must not leak into navigation'
     return page
@@ -218,12 +218,14 @@ def keyboard_and_offline(browser, url, errors, server):
     prefs = {'pupfit_run_2026-12-06': {'miles': 3, 'mins': 33, 'done': True},
              'pupfit_runs_extra_v1': {'2026-12-06': [{'miles': 1, 'minutes': 12}]}}
     page = open_app(browser, url, errors, date, records, width=320, preferences=prefs)
+    select(page, 'progressSec')
     page.locator('#checkpoint summary').press('Enter')
     history = page.locator('#liftHistory').inner_text()
     assert '65 lb × 8 reps' in history and '65 lb × 10 reps' in history
     assert '+2 reps at 65 lb' in history
     assert 'Week 4' in page.locator('#phases').inner_text()
     page.locator('#checkpoint summary').press('Enter')
+    select(page, 'workout')
     page.locator('#start').press('Enter')
     assert page.locator('#logger').is_visible()
     assert page.locator('#wTitle').evaluate('el => el === document.activeElement')
@@ -259,7 +261,7 @@ def keyboard_and_offline(browser, url, errors, server):
     assert page.locator('[data-date="2026-12-10"]').get_attribute('aria-pressed') == 'true'
     page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate('caches.keys()') == ['pupfit-v60']
+    assert page.evaluate('caches.keys()') == ['pupfit-v61']
     # Chromium can still send service-worker fetches despite browser offline emulation.
     # This is deliberately the final test: take the origin completely offline.
     server.shutdown()
@@ -275,8 +277,8 @@ def keyboard_and_offline(browser, url, errors, server):
 
 
 def five_day(browser, url, errors):
-    for index, heading in enumerate(['Glute strength', 'Upper body + abs', 'Outer hips + hamstrings',
-                                     'Core + easy cardio', 'Glutes + thighs', 'Easy cardio or rest', 'Easy run or walk']):
+    for index, heading in enumerate(['Glute strength', 'Upper body + abs', 'Outer hips + inner thighs',
+                                     'Glutes + thighs', 'Upper body + core', 'Easy cardio or rest', 'Easy run or walk']):
         page = open_app(browser, url, errors, f'2026-12-{7+index:02}', preferences={'pupfit_split_v1': None})
         assert heading in page.locator('#todayCard').inner_text()
         page.locator('#weeklyGuide > summary').click()
@@ -298,6 +300,76 @@ def five_day(browser, url, errors):
         page.context.close()
 
 
+def check_ins(browser, url, errors, directory):
+    date = '2026-12-10'
+    key = 'pupfit_checkin_v1_' + date
+    prefs = {'pupfit_split_v1': None, 'pupfit_recomp_checkins_v1': {'2026-11-26': {'hips': 40, 'waist': 34}}}
+    page = open_app(browser, url, errors, date, width=320, preferences=prefs)
+    assert 'Horizontal Hack Squat' in page.locator('#todayCard').inner_text()
+    page.locator('[data-week="2026-12-11"]').click()
+    assert 'Upper body + core' in page.locator('#dayDetail').inner_text()
+    select(page, 'progressSec')
+    for field, value in [('hips', '40.5'), ('waist', '33'), ('thigh', '21'), ('protein', '130'), ('sleep', '7.5')]:
+        page.locator('#log-'+field).fill(value)
+    submit = page.locator('#checkForm button[type=submit]')
+    submit.click()
+    assert '+0.5 in since Nov 26' in page.locator('#changes').inner_text()
+    assert '-1 in since Nov 26' in page.locator('#changes').inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.reload()
+    select(page, 'progressSec')
+    assert page.locator('#log-sleep').input_value() == '7.5'
+    page.locator('#log-sleep').fill('25')
+    submit.click()
+    assert page.evaluate('key=>JSON.parse(localStorage.getItem(key)).sleep', key) == 7.5
+    page.locator('#log-sleep').fill('8')
+    submit.click()
+    select(page, 'workout')
+    assert page.locator('#adSleep').input_value() == '8'
+    select(page, 'calendarSec')
+    page.locator('#backup summary').click()
+    with page.expect_download() as info:
+        page.locator('[data-action=export]').click()
+    path = directory / 'progress.json'
+    info.value.save_as(path)
+    assert json.loads(path.read_text())['data'][key]['hips'] == 40.5
+    page.context.close()
+
+    page = open_app(browser, url, errors, date, preferences={'pupfit_checkin_v1_2026-12-09': {'protein': 140}})
+    page.on('dialog', lambda dialog: dialog.accept())
+    select(page, 'calendarSec')
+    page.locator('#backup summary').click()
+    with page.expect_navigation():
+        page.locator('#importFile').set_input_files(path)
+    select(page, 'progressSec')
+    assert '135 g' in page.locator('#averages').inner_text()
+    assert page.locator('#log-hips').input_value() == '40.5'
+    page.locator('#removeEntry').click()
+    assert page.evaluate('key=>localStorage.getItem(key)', key) is None
+    assert '40 in' in page.locator('#changes').inner_text()
+    page.context.close()
+
+
+def guides(browser, url, errors):
+    page = open_app(browser, url, errors, '2026-12-10', preferences={'pupfit_split_v1': None})
+    for path in ('recomposition', 'physique-goal', 'half-marathon'):
+        page.goto(url + '/' + path + '.html')
+        assert 'Glutes + thighs' in page.locator('#selectedWeek tr').nth(3).inner_text()
+    page.goto(url + '/machine-plan.html')
+    assert 'Thursday • Lower C' in page.locator('#days').inner_text()
+    page.goto(url + '/reminders.html')
+    assert page.locator('#days input:checked').count() == 5
+    with page.expect_download() as info:
+        page.locator('#download').click()
+    calendar = Path(info.value.path()).read_text()
+    assert 'Glutes + thighs' in calendar and 'Outer hips + inner thighs' in calendar
+    page.goto(url + '/sprint.html')
+    page.goto(url + '/coach.html')
+    page.locator('#prepare').click()
+    assert 'Horizontal Hack Squat' in page.locator('#report').input_value()
+    page.context.close()
+
+
 def main():
     errors = []
     handler = partial(QuietHandler, directory=str(ROOT))
@@ -309,6 +381,8 @@ def main():
                 browser = pw.chromium.launch(executable_path=os.environ.get("PUPFIT_CHROMIUM"))
                 try:
                     history_roundtrip(browser, url, errors, Path(temp))
+                    check_ins(browser, url, errors, Path(temp))
+                    guides(browser, url, errors)
                     five_day(browser, url, errors)
                     week(browser, url, errors)
                     review_and_recovery(browser, url, errors)
@@ -318,7 +392,7 @@ def main():
         finally:
             server.shutdown()
     assert not errors, errors
-    print('PASS: seven days, mobile navigation, relaunch, saved sets, recovery, export, conflict-safe restore, keyboard and offline reload.')
+    print('PASS: check-ins, guides, calendar export, seven days, mobile navigation, relaunch, saved sets, recovery, export, conflict-safe restore, keyboard and offline reload.')
 
 
 if __name__ == '__main__':

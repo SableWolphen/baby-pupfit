@@ -151,3 +151,33 @@ details details {margin-top:10px}
 }
 
 .guide summary{color:var(--mint)}.guide h3{font-size:17px;margin:16px 0 6px}.guide p{font-size:14px;color:var(--muted);margin:7px 0 12px}.lift{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:14px}.lift b{white-space:nowrap;color:var(--pink)}.guide a{color:var(--mint)}.guide details{padding:10px 0;border-bottom:1px solid var(--line)}.guide details summary{color:var(--ink);font-size:15px}
+
+/* The whole week stays visible, including the shorter midweek session. */
+#weekStrip {padding:14px 12px}
+.weekTiles {display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.weekTiles button {display:grid;place-items:center;padding:8px 0;gap:4px;border-radius:12px;font-size:.77rem}
+.weekTiles span {font-weight:500;opacity:.88}
+.weekTiles b {font-size:.72rem;color:var(--mint)}
+.weekTiles button[aria-current] {color:#211634;background:#ffc2df}
+.weekTiles button[aria-current] b {color:inherit}
+.nav button {flex-direction:column;gap:2px;padding:5px;font-size:.81rem}
+#progressSec h2,#progressSec h3 {margin:6px 0 12px}
+#averages,#dailyFields,#measureFields,.checkDateRow {display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#averages {margin:15px 0;gap:6px}
+#averages div {display:grid;gap:4px;background:#080f254d;border-radius:12px;padding:12px 4px;text-align:center}
+#averages span,#averages small {font-size:.76rem;color:var(--muted)}
+#averages b {color:var(--mint);font-size:clamp(.95rem,4.6vw,1.25rem)}
+#measureFields {grid-template-columns:1fr 1fr;border-top:1px solid var(--line);row-gap:0}
+.checkDateRow {grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.checkDateRow button {margin-bottom:12px}
+#checkForm input {padding:8px}
+#checkStatus {margin-top:6px;color:var(--mint);text-align:center}
+#entryList button {display:grid;gap:5px;text-align:left;width:100%;margin-bottom:10px}
+#changes .stat {border-top:1px solid var(--line);padding:10px 0}
+#changes .stat>b {white-space:nowrap;color:var(--mint)}
+@media (max-width:375px){
+ .weekTiles {gap:2px}
+ .weekTiles button,.weekTiles b {font-size:.65rem}
+ #dailyFields {gap:6px}
+ #checkForm label {font-size:.77rem}
+}
